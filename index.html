@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>MKfresh | Čištění sedaček Brno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --amber:#E9A93B; --amber-strong:#D9941F; --amber-soft:#FFF3D6;
+  --ink:#1E2026; --ink-2:#2A2C33; --muted:#6B7280; --muted-2:#8A8F98;
+  --bg:#FFFFFF; --bg-soft:#FDF8EE; --bg-grey:#F6F6F4; --card:#FFFFFF;
+  --line:#ECE8DD; --line-dark:#E5E2D9;
+  --dark-bg:#1C1E24; --dark-fixed:#101216; --radius:18px;
+  --shadow:0 10px 30px rgba(30,32,38,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#14161A; --bg-soft:#1C1E24; --bg-grey:#1A1C21; --card:#1F222A; --ink:#F3F1EA; --ink-2:#E8E6DE; --muted:#A8ADB8; --line:#2E313A; --line-dark:#2E313A; --amber-soft:#2E2510; }
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{margin:0;font-family:"Archivo",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+a{color:inherit} img{max-width:100%;display:block}
+button,[role="button"]{min-height:48px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+/* header */
+header.site{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 92%, transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.header-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo img{width:44px;height:44px;object-fit:cover;object-position:center 12%;border-radius:50%;border:2px solid var(--amber);flex:0 0 auto}
+.logo strong{font-size:22px;font-weight:900;letter-spacing:-.02em;line-height:1}
+.logo small{display:block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+nav.main{display:flex;gap:4px}
+nav.main a{text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:999px}
+nav.main a:hover{background:var(--bg-grey)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;font-weight:800;border-radius:999px;padding:14px 22px;font-size:16px;line-height:1;border:0;cursor:pointer;transition:.15s}
+.btn-amber{background:var(--amber);color:#1E2026;box-shadow:0 6px 20px rgba(233,169,59,.35)}
+.btn-amber:hover{background:var(--amber-strong)}
+.btn-dark{background:var(--dark-fixed);color:#fff;border:2px solid var(--dark-fixed)}
+.btn-call-strong{background:var(--dark-fixed);color:#fff;border:3px solid var(--amber-strong);font-size:19px;font-weight:900;padding:19px 30px;box-shadow:0 14px 30px rgba(16,18,22,.35);letter-spacing:.01em}
+.btn-call-strong:hover{background:#000}
+.btn-outline{background:transparent;border:2px solid var(--line-dark);color:var(--ink)}
+.btn-call-header{padding:11px 18px;font-size:15px}
+.burger{display:none;background:var(--bg-grey);border:1px solid var(--line);border-radius:12px;width:48px;height:48px;align-items:center;justify-content:center;cursor:pointer;font-size:22px}
+/* hero */
+.hero{background:var(--dark-bg);color:#fff;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:0;align-items:stretch}
+.hero-text{padding:56px 48px 56px 0}
+.rating-badge{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:8px 14px 8px 10px;font-size:14px;font-weight:600}
+.stars{color:var(--amber);letter-spacing:2px;font-size:16px;line-height:1}
+.rating-badge b{font-size:16px}
+.hero h1{font-size:clamp(36px,5vw,58px);line-height:1.02;letter-spacing:-.03em;font-weight:900;margin:22px 0 18px;color:#fff}
+.hero h1 em{font-style:normal;color:var(--amber)}
+.hero p.lead{font-size:17.5px;line-height:1.65;color:rgba(255,255,255,.82);margin:0 0 28px;max-width:560px}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+.btn-call-big{font-size:18px;padding:17px 26px}
+.btn-ghost-w{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.hero-trust{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:rgba(255,255,255,.75);font-weight:500}
+.hero-trust span::before{content:"✓ ";color:var(--amber);font-weight:900}
+.hero-photo{display:flex;flex-direction:column}
+.hero-photo img{width:100%;flex:1 1 auto;min-height:420px;object-fit:cover;object-position:center 20%}
+.hero-photo figcaption{padding:14px 2px 20px;font-size:15.5px;font-weight:600;color:rgba(255,255,255,.88);line-height:1.5}
+/* quick prices */
+.quick{margin-top:-0;padding:28px 0 8px;background:var(--bg-soft);border-bottom:1px solid var(--line)}
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.qcard small{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11.5px;color:var(--muted)}
+.qcard strong{display:block;font-size:26px;letter-spacing:-.02em;margin:4px 0 2px}
+.qcard span{font-size:14px;color:var(--muted)}
+/* sections */
+section{padding:64px 0}
+section.soft{background:var(--bg-soft)} section.grey{background:var(--bg-grey)}
+.kicker{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--amber-strong);margin:0 0 10px}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.12;letter-spacing:-.025em;font-weight:900;margin:0 0 14px}
+.sub{font-size:17px;color:var(--muted);max-width:680px;margin:0 0 32px}
+/* about */
+.about-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:center}
+.about-photo{border-radius:22px;overflow:hidden;box-shadow:var(--shadow);position:relative}
+.about-photo img{aspect-ratio:4/4.4;object-fit:cover;object-position:center 15%;width:100%}
+.about-badge{position:absolute;top:16px;left:16px;background:var(--amber);color:#1E2026;font-weight:800;font-size:13.5px;padding:8px 14px;border-radius:999px}
+blockquote{margin:22px 0;padding:20px 22px;background:var(--amber-soft);border-radius:16px;font-size:17px;line-height:1.65;font-weight:500}
+.checklist{list-style:none;padding:0;margin:20px 0;display:grid;gap:10px}
+.checklist li{display:flex;gap:12px;font-weight:600;font-size:15.5px}
+.checklist li::before{content:"✓";flex:0 0 26px;width:26px;height:26px;background:var(--amber);color:#1E2026;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;margin-top:1px}
+/* price tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.tab{border:1.5px solid var(--line-dark);background:var(--card);border-radius:999px;padding:11px 18px;font-weight:700;font-size:14.5px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.tab.active{background:var(--dark-fixed);color:#fff;border-color:var(--dark-fixed)}
+.price-panel{display:none} .price-panel.active{display:block}
+.price-table{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.prow{display:flex;justify-content:space-between;gap:16px;padding:15px 20px;border-bottom:1px solid var(--line);font-size:15.5px}
+.prow:last-child{border-bottom:0} .prow b{white-space:nowrap;font-size:16px}
+.prow small{display:block;color:var(--muted);font-weight:400;font-size:13.5px;margin-top:2px}
+.price-note{font-size:13.5px;color:var(--muted);margin-top:14px}
+/* benefits */
+.ben-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.ben{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.ben .big{font-size:32px;font-weight:900;letter-spacing:-.02em;color:var(--amber-strong)}
+.ben h3{margin:6px 0 6px;font-size:17px} .ben p{margin:0;font-size:14.5px;color:var(--muted);line-height:1.55}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:step}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.step-num{width:40px;height:40px;border-radius:50%;background:var(--dark-fixed);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;margin-bottom:14px}
+.step h3{margin:0 0 6px;font-size:16.5px} .step p{margin:0;font-size:14.5px;color:var(--muted)}
+/* gallery */
+.gal-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.gal-card{border-radius:20px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.gal-card img{width:100%;height:auto}
+.gal-card div{padding:16px 20px} .gal-card h3{margin:0 0 4px;font-size:17px} .gal-card p{margin:0;font-size:14.5px;color:var(--muted)}
+.ba-tags{display:flex;gap:8px;margin-bottom:10px}.ba-tags span{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:var(--bg-grey)}
+.ba-tags span.after{background:var(--amber);color:#1E2026}
+/* reviews */
+.review-hero{display:grid;grid-template-columns:auto 1fr;gap:32px;align-items:center;background:var(--dark-bg);color:#fff;border-radius:24px;padding:36px}
+.review-score{font-size:72px;font-weight:900;line-height:1;letter-spacing:-.04em}
+.review-hero .stars{font-size:26px}
+.review-hero p{color:rgba(255,255,255,.75);margin:8px 0 0;max-width:560px}
+/* contact */
+.contact-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}
+.contact-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px}
+.contact-card h3{margin:0 0 16px;font-size:20px}
+.crow{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.crow:last-child{border:0}.crow span{color:var(--muted)} .crow b{text-align:right}
+.crow a{font-weight:700;text-decoration:none;color:var(--amber-strong)}
+footer{background:var(--dark-fixed);color:rgba(255,255,255,.75);padding:36px 0 144px;font-size:14px}
+footer b{color:#fff} footer a{color:var(--amber);text-decoration:none}
+/* sticky bar */
+.stickybar{position:fixed;left:8px;right:8px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 8px);z-index:60;display:none;gap:7px;max-width:100vw;box-sizing:border-box}
+.stickybar a{flex:1 1 0;min-width:0;overflow:hidden;text-align:center;padding:14px 3px;border-radius:999px;font-weight:900;text-decoration:none;font-size:14px;line-height:1.15;white-space:nowrap;display:flex;align-items:center;justify-content:center}
+.stickybar .call{flex:1.25 1 0;background:var(--amber);color:#1E2026;box-shadow:0 10px 24px rgba(0,0,0,.25);border:2.5px solid var(--dark-fixed);font-size:15.5px;padding:15px 4px}
+.stickybar .sms{background:var(--dark-fixed);color:#fff;border:2px solid var(--dark-fixed)}
+.stickybar .mail{background:#fff;color:#101216;border:2px solid var(--dark-fixed)}
+.cta-trio{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.about-grid>*{min-width:0}
+@media(max-width:520px){.cta-trio .btn{flex:1 1 auto}.cta-trio .btn-call-strong{font-size:16.5px;padding:15px 18px}}
+.info-box{background:var(--amber-soft);border:1.5px solid var(--amber-strong);border-radius:16px;padding:18px 20px;font-size:15.5px;line-height:1.6;margin-top:16px}
+.info-box b{font-size:16px}
+.warn-box{background:#FDECEC;border:1.5px solid #C0392B;border-radius:16px;padding:18px 20px;font-size:15.5px;line-height:1.6;margin-top:16px;color:#5B1A12}
+@media (prefers-color-scheme: dark){.warn-box{background:#331714;color:#F5C6BE;border-color:#8C3A2E}}
+.warn-box b{font-size:16px}
+.steam-lure{display:flex;gap:18px;align-items:flex-start;background:var(--dark-bg);color:#fff;border:2px solid var(--amber);border-radius:18px;padding:20px 22px;margin-top:16px}
+.steam-temp{flex:0 0 auto;background:var(--amber);color:#1E2026;font-weight:900;font-size:26px;letter-spacing:-.02em;line-height:1;padding:12px 14px;border-radius:14px;text-align:center}
+.steam-lure h3{margin:0 0 6px;font-size:18px;color:#fff;line-height:1.3}
+.steam-lure p{margin:0;font-size:15px;line-height:1.6;color:rgba(255,255,255,.84)}
+.steam-lure p b{color:var(--amber)}
+.calc-steam{margin:14px 18px 18px;background:var(--dark-bg);color:#fff;border:2px solid var(--amber);border-radius:14px;padding:16px 18px}
+.calc-steam strong{display:block;font-size:16px;line-height:1.35;margin-bottom:5px;color:#fff}
+.calc-steam strong span{color:var(--amber)}
+.calc-steam p{margin:0;font-size:14px;line-height:1.55;color:rgba(255,255,255,.84)}
+@media(max-width:520px){.steam-lure{flex-direction:column;gap:12px}.steam-temp{font-size:22px}}
+.gal-filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.gal-card.hidden{display:none}
+.review-max{display:block;font-size:15px;font-weight:800;color:var(--amber);letter-spacing:.04em;text-transform:uppercase;margin-top:6px}
+.about-photos{position:relative}
+.about-photos .main-photo{border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
+.about-photos .main-photo img{aspect-ratio:4/4.2;object-fit:cover;object-position:center 12%;width:100%}
+.about-photos .second-photo{position:absolute;right:-10px;bottom:-26px;width:44%;border-radius:18px;overflow:hidden;border:5px solid var(--bg);box-shadow:var(--shadow)}
+.about-photos .second-photo img{aspect-ratio:1/1;object-fit:cover;width:100%}
+.about-photos .second-photo figcaption{background:var(--dark-fixed);color:#fff;font-size:12.5px;font-weight:700;padding:7px 10px}
+/* calculator */
+.calc-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:20px;align-items:start}
+.calc-items{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.calc-group-head{padding:16px 18px 12px;background:var(--bg-soft);border-bottom:1px solid var(--line);border-top:1px solid var(--line)}
+.calc-group-head:first-child{border-top:0}
+.calc-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:16px 18px 6px;background:var(--card)}
+.calc-hint{margin:0;padding:8px 18px 14px;font-size:14px;color:var(--muted);background:var(--card);border-bottom:1px solid var(--line);line-height:1.5}
+.calc-panel{display:none}
+.calc-panel.active{display:block}
+.calc-group-head h3{margin:0;font-size:16px;font-weight:900;letter-spacing:-.01em;line-height:1.3}
+.calc-group-head p{margin:3px 0 0;font-size:13.5px;color:var(--muted);line-height:1.45}
+.calc-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.calc-row:last-child{border-bottom:0}
+.calc-row.selected{background:var(--amber-soft)}
+.calc-info b{display:block;font-size:15.5px;line-height:1.35}
+.calc-info span{font-size:13.5px;color:var(--muted)}
+.calc-stepper{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.calc-stepper button{width:44px;height:44px;min-height:44px;border-radius:50%;border:2px solid var(--dark-fixed);background:var(--card);color:var(--ink);font-size:22px;font-weight:900;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center}
+.calc-stepper button.plus{background:var(--dark-fixed);color:#fff}
+.calc-qty{min-width:26px;text-align:center;font-weight:900;font-size:17px}
+.calc-summary{background:var(--dark-bg);color:#fff;border-radius:20px;padding:26px;position:sticky;top:96px}
+.calc-summary h3{margin:0 0 6px;color:#fff;font-size:20px}
+.calc-total{font-size:42px;font-weight:900;letter-spacing:-.03em;line-height:1.1;margin:10px 0 4px}
+.calc-summary p{color:rgba(255,255,255,.72);font-size:14.5px;margin:0 0 14px}
+.calc-lines{font-size:14.5px;line-height:1.7;color:rgba(255,255,255,.85);margin:0 0 16px;padding-left:18px}
+.calc-empty{color:rgba(255,255,255,.6);font-size:15px;margin:0 0 16px}
+.calc-form{margin:18px 0 14px;display:grid;gap:12px;text-align:left}
+.calc-form-title{font-size:15px;font-weight:800;color:#fff;margin:0}
+.calc-field{display:grid;gap:6px}
+.calc-field label{font-size:13.5px;font-weight:700;color:rgba(255,255,255,.88);line-height:1.3}
+.calc-field input,.calc-field textarea{width:100%;min-height:48px;padding:12px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:#fff;color:#1E2026;font-family:inherit;font-size:16px;line-height:1.4;box-sizing:border-box}
+.calc-field textarea{min-height:64px;resize:vertical}
+.calc-field input::placeholder,.calc-field textarea::placeholder{color:#8A8F98}
+.calc-field input:focus,.calc-field textarea:focus{outline:3px solid var(--amber);outline-offset:1px;border-color:var(--amber)}
+.calc-pay-note{background:rgba(233,169,59,.16);border:1.5px solid var(--amber);border-radius:12px;padding:13px 14px;font-size:14.5px;line-height:1.55;color:#fff;margin:0 0 14px}
+.calc-pay-note b{color:var(--amber)}
+.calc-error{display:none;background:#FDECEC;border:1.5px solid #C0392B;color:#5B1A12;border-radius:12px;padding:13px 14px;font-size:14.5px;line-height:1.5;font-weight:700;margin:0 0 12px}
+.calc-error.show{display:block}
+@media (prefers-color-scheme: dark){.calc-error{background:#FDECEC;color:#5B1A12}}
+@media(max-width:900px){.calc-grid{grid-template-columns:1fr}.calc-summary{position:static}.about-photos .second-photo{right:6px;bottom:-18px}}
+@media(max-width:900px){
+  nav.main{display:none;position:absolute;top:100%;left:16px;right:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;flex-direction:column;box-shadow:var(--shadow)}
+  nav.main.open{display:flex} nav.main a{padding:13px 14px}
+  .burger{display:flex} .btn-call-header{display:none}
+  .hero-grid{grid-template-columns:1fr} .hero-text{padding:36px 0 28px}
+  .hero-photo{margin:0 -20px} .hero-photo img{min-height:340px} .hero-photo figcaption{padding:14px 20px 20px}
+  .quick-grid,.ben-grid,.steps{grid-template-columns:1fr 1fr}
+  .about-grid{grid-template-columns:minmax(0,1fr)} .gal-grid,.contact-grid{grid-template-columns:1fr}
+  .review-hero{grid-template-columns:1fr;padding:28px}
+  .stickybar{display:flex} section{padding:48px 0}
+}
+@media(max-width:520px){.quick-grid,.ben-grid,.steps{grid-template-columns:1fr} .hero-ctas{gap:8px} .hero-ctas .btn{width:auto;flex:1 1 auto;padding:13px 10px;font-size:14.5px} .hero-ctas .btn-call-big{flex:1 1 100%;font-size:17px;padding:16px 20px}}
+@media(max-width:520px){.hero-text{padding-top:16px;padding-bottom:20px} .hero h1{margin:14px 0 12px} .hero p.lead{margin-bottom:16px} .rating-badge{padding-top:6px;padding-bottom:6px}}
+/* legal */
+.legal-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.legal-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px}
+.legal-card h3{margin:0 0 14px;font-size:20px;line-height:1.3}
+.legal-card h4{margin:20px 0 6px;font-size:15.5px}
+.legal-card h4:first-of-type{margin-top:0}
+.legal-card p,.legal-card li{font-size:14.5px;line-height:1.65;color:var(--muted)}
+.legal-card p{margin:0 0 10px}
+.legal-card ul{margin:0 0 10px;padding-left:20px}
+.legal-card li{margin-bottom:4px}
+.legal-card a{color:var(--amber-strong);font-weight:700;text-decoration:none}
+.legal-card a:hover{text-decoration:underline}
+.legal-provider{background:var(--bg-soft);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:18px}
+.legal-provider p{margin:0;font-size:14.5px;line-height:1.6;color:var(--ink)}
+.calc-consent{font-size:13px;line-height:1.55;color:rgba(255,255,255,.65);margin:10px 0 0;text-align:left}
+.calc-consent a{color:var(--amber);font-weight:700;text-decoration:underline}
+footer .footer-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px}
+footer .footer-links a{font-weight:700}
+@media(max-width:900px){.legal-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap header-in">
+    <a class="logo" href="#top"><img src="assets/milan-portret.jpg" alt="Milan Kocmánek, majitel MKfresh — skutečný černobílý portrét"><span><strong>MKfresh</strong><small>Čištění • Brno a okolí</small></span></a>
+    <nav class="main" id="mainNav">
+      <a href="#kdo-prijede">Kdo k vám přijede</a>
+      <a href="#cenik">Ceník</a>
+      <a href="#kalkulacka">Kalkulačka ceny</a>
+      <a href="#ukazky">Ukázky práce</a>
+      <a href="#hodnoceni">Hodnocení</a>
+      <a href="#kontakt">Kontakt</a>
+    </nav>
+    <a class="btn btn-amber btn-call-header" href="tel:+420792256515">📞 792 256 515</a>
+    <button class="burger" id="burger" aria-label="Otevřít menu">☰</button>
+  </div>
+</header>
+
+<main id="top">
+<!-- HERO -->
+<div class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <a class="rating-badge" href="https://www.firmy.cz/detail/14016938-mkfresh-cisteni-brno-stare-brno.html" target="_blank" rel="noopener" style="text-decoration:none;color:#fff"><span class="stars">★★★★★</span> <span><b>5,0 z 5 — maximum</b> · 6 recenzí na Firmy.cz — přečíst →</span></a>
+      <h1>Profesionální čištění &amp; <em>servis domácností</em></h1>
+      <p class="lead">MKfresh v Brně a okolí se postará o hloubkové čištění sedaček a čalounění, parní dezinfekci párou o teplotě 150 °C, která ničí bakterie, viry i roztoče hluboko ve vláknech, odmaštění kuchyní včetně trub a sporáků, čištění spár obkladů a dlažby v koupelně i v kuchyni, kompletní čištění praček a sušiček i služby hodinového manžela, abyste měli čistou, bezpečnou a spolehlivě fungující domácnost bez starostí.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-amber btn-call-big" href="tel:+420792256515">📞 Zavolat: 792 256 515</a>
+        <a class="btn btn-ghost-w" href="sms:+420792256515">💬 Poslat SMS</a>
+        <a class="btn btn-ghost-w" href="mailto:mkfresh@seznam.cz?subject=Popt%C3%A1vka%20%C4%8Di%C5%A1t%C4%9Bn%C3%AD%20MKfresh">✉️ Napsat e-mail</a>
+        <a class="btn btn-ghost-w" href="#cenik">Zobrazit ceník ↓</a>
+      </div>
+      <p style="margin:0 0 14px;font-size:14.5px;color:rgba(255,255,255,.65)">Nezávazná kalkulace zdarma — stačí zavolat nebo poslat fotku sedačky.</p>
+      <div class="hero-trust"><span>Doprava po Brně zdarma</span><span>Osobně přijedu já</span><span>Vůně po čištění zdarma</span></div>
+    </div>
+    <figure class="hero-photo" style="margin:0">
+      <img src="assets/milan-portret.jpg" alt="Milan Kocmánek, majitel MKfresh — skutečná fotografie, černobílý portrét">
+      <figcaption>Tohle jsem já — takhle se potkáme, ať víte, kdo k vám přijde domů.</figcaption>
+    </figure>
+  </div>
+</div>
+
+<!-- QUICK PRICES -->
+<div class="quick">
+  <div class="wrap">
+    <div class="quick-grid">
+      <div class="qcard"><small>Sedačka 3místná</small><strong>od 1 300 Kč</strong><span>hloubkové extrakční čištění</span></div>
+      <div class="qcard"><small>Sedačka tvar L</small><strong>od 1 600 Kč</strong><span>tvar U od 1 900 Kč</span></div>
+      <div class="qcard"><small>Matrace</small><strong>od 750 Kč</strong><span>jednolůžko, čištění oboustranně</span></div>
+      <div class="qcard"><small>Kompletní čištění sušičky</small><strong>od 2 500 Kč</strong><span>vč. vyzvednutí u vás doma, odvozu a dovozu zpět</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- KDO PRIJEDE -->
+<section id="kdo-prijede">
+  <div class="wrap about-grid">
+    <div class="about-photos">
+      <div class="main-photo"><img src="assets/milan-portret.jpg" alt="Milan Kocmánek, majitel MKfresh — černobílý portrét, skutečná fotografie"></div>
+      <figure class="second-photo" style="margin:0"><img src="assets/milan-selfie.jpg" alt="Milan Kocmánek v barevné fotografii, jak ho zákazníci potkají u dveří"><figcaption>Tak mě potkáte u dveří</figcaption></figure>
+    </div>
+    <div>
+      <p class="kicker">Kdo k vám přijede</p>
+      <h2>Jsem Milan. Přijedu já osobně — ne cizí brigádník.</h2>
+      <p style="font-size:17px;color:var(--muted);margin:0">Vím, že pustit si domů cizího člověka chce důvěru. Proto chci, abyste předem viděli, kdo k vám přijde — tohle jsem já, takhle se potkáme.</p>
+      <blockquote>„Osobní přístup a poctivě odvedená práce – to je MKfresh. Práce mě baví a záleží mi na tom, aby byla každá zakázka odvedená na 100 %. Vidět úsměv na tváři zákazníka a spokojenost, když vyřeším problém přímo u něj doma, je pro mě ta největší odměna.“</blockquote>
+      <ul class="checklist">
+        <li>Jednáte vždy přímo se mnou — od telefonu po hotovou práci</li>
+        <li>Cenu většinou řeknu přesně podle fotky, kterou mi pošlete — když to podle fotky nejde, řeknu ji hned na místě, jakmile uvidím, v jakém stavu sedačka je</li>
+        <li>U spotřebičů vám poctivě řeknu, jestli stačí důkladné vyčištění, nebo už se vyplatí nový</li>
+      </ul>
+      <div class="cta-trio">
+        <a class="btn btn-call-strong" href="tel:+420792256515">📞 Zavolat Milanovi: 792 256 515</a>
+        <a class="btn btn-dark" href="sms:+420792256515">💬 Poslat SMS</a>
+        <a class="btn btn-outline" href="mailto:mkfresh@seznam.cz?subject=Popt%C3%A1vka%20%C4%8Di%C5%A1t%C4%9Bn%C3%AD%20MKfresh">✉️ Napsat e-mail</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CENIK -->
+<section class="soft" id="cenik">
+  <div class="wrap">
+    <p class="kicker">Služby &amp; ceník</p>
+    <h2>Ceny vidíte hned. Bez volání a dohadování.</h2>
+    <p class="sub">Stejné ceny jako na vašem současném webu — jen přehledně rozdělené do záložek, aby je zákazník na mobilu rychle našel.</p>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="sedacky">Sedačky &amp; čalounění</button>
+      <button class="tab" data-tab="matrace">Matrace</button>
+      <button class="tab" data-tab="auto">Auto &amp; děti</button>
+      <button class="tab" data-tab="para">Pára</button>
+      <button class="tab" data-tab="koupelna">Koupelna</button>
+      <button class="tab" data-tab="servis">Čištění spotřebičů &amp; hodinový manžel</button>
+    </div>
+
+    <div class="price-panel active" id="panel-sedacky">
+      <div class="price-table">
+        <div class="prow"><span>Sedačka 3místná</span><b>od 1 300 Kč</b></div>
+        <div class="prow"><span>Sedačka tvar L</span><b>od 1 600 Kč</b></div>
+        <div class="prow"><span>Sedačka tvar U</span><b>od 1 900 Kč</b></div>
+        <div class="prow"><span>Křeslo</span><b>od 550 Kč</b></div>
+        <div class="prow"><span>Kancelářská židle (textilní / čalouněná)</span><b>od 200 Kč / ks</b></div>
+        <div class="prow"><span>Jídelní židle (sedák a opěrka)</span><b>od 120 Kč / ks</b></div>
+        <div class="prow"><span>Taburet / podnožka</span><b>od 250 Kč</b></div>
+        <div class="prow"><span>Plošné koberce celoplošné</span><b>od 45 Kč / m²</b></div>
+        <div class="prow"><span>Kusový koberec malý (do 2 m²) / střední (do 5 m²) / velký</span><b>350 / 550 Kč · 90 Kč/m²</b></div>
+        <div class="prow"><span>Kožené sedačky — čištění a hloubková výživa kůže</span><b>od 1 900 Kč</b></div>
+        <div class="prow"><span>Ochranná impregnace textilu</span><b>+15 % k ceně</b></div>
+      </div>
+    </div>
+
+    <div class="price-panel" id="panel-matrace">
+      <div class="price-table">
+        <div class="prow"><span>Dětská matrace (do 70×140 cm)</span><b>450 Kč</b></div>
+        <div class="prow"><span>Jednolůžková matrace (do 90×200 cm)</span><b>750 Kč</b></div>
+        <div class="prow"><span>Střední matrace (120–140×200 cm)</span><b>1 050 Kč</b></div>
+        <div class="prow"><span>Velká manželská matrace (160×200 cm)</span><b>1 250 Kč</b></div>
+        <div class="prow"><span>Extra velká matrace (180×200 cm a více)</span><b>1 450 Kč</b></div>
+      </div>
+      <p class="price-note">Všechny matrace čistím oboustranně. Lze přidat parní dezinfekci od 400 Kč / ks — pára o teplotě 150 °C proniká hluboko do vláken a ničí bakterie, viry i roztoče.</p>
+    </div>
+
+    <div class="price-panel" id="panel-auto">
+      <div class="price-table">
+        <div class="prow"><span>Čalouněné sedačky v autě (přední + zadní)</span><b>od 1 200 Kč</b></div>
+        <div class="prow"><span>Tepování koberců v autě &amp; autokoberců</span><b>od 450 Kč</b></div>
+        <div class="prow"><span>Hloubkové čištění kufru</span><b>od 400 Kč</b></div>
+        <div class="prow"><span><b style="white-space:normal">Kompletní čištění čalounění v autě</b><small>sedačky, koberce a stropnice — čištění probíhá přímo v autě u vás doma</small></span><b>od 2 700 Kč</b></div>
+        <div class="prow"><span>Dětská autosedačka / vajíčko (čištění + parní dezinfekce)</span><b>450 Kč</b></div>
+        <div class="prow"><span>Dětský kočárek (sportovní / korba)</span><b>od 650 Kč</b></div>
+      </div>
+      <div class="info-box"><b>🚗 Kompletní čištění čalounění v autě — jen u vás doma.</b> Čistím <b>sedačky, koberce a stropnici</b> přímo v autě u vašeho domu. <b>Sedačky z auta nevytahuji</b> — čištění probíhá přímo v autě, garáž na demontáž zatím nemám. Veškeré vybavení si přivezu, od vás potřebuji jen dvě věci: <b>přívod elektřiny (zásuvku) a přístup k vodě</b>.</div>
+    </div>
+
+    <div class="price-panel" id="panel-para">
+      <div class="price-table">
+        <div class="prow"><span>Parní dezinfekce čalounění / matrací<small>pára o teplotě 150 °C proniká hluboko do vláken a ničí bakterie, viry i roztoče — bez chemie, vhodné pro alergiky, děti i mazlíčky</small></span><b>od 400 Kč</b></div>
+        <div class="prow"><span>Parní čištění a odmaštění kuchyňské linky, trub a sporáku</span><b>od 750 Kč</b></div>
+        <div class="prow"><span>Biologické enzymatické čištění (zápach a skvrny po mazlíčcích)</span><b>od 500 Kč</b></div>
+      </div>
+      <div class="steam-lure">
+        <div class="steam-temp">150 °C</div>
+        <div>
+          <h3>Parní dezinfekce — malé lákadlo ke každému čištění</h3>
+          <p>Pára o teplotě <b>150 °C</b> proniká <b>hluboko do vláken</b> a ničí <b>bakterie, viry i roztoče</b> — bez chemie. Přidejte si ji k sedačce, křeslu nebo matraci <b>od 400 Kč</b>. Ocení ji hlavně alergici, rodiny s dětmi a majitelé mazlíčků.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="price-panel" id="panel-koupelna">
+      <div class="price-table">
+        <div class="prow"><span>Parní čištění spár obkladů a dlažby — standardní podlaha<small>dlažba 30×30 cm a větší</small></span><b>od 95 Kč / m²</b></div>
+        <div class="prow"><span>Parní čištění spár — malé obklady, mozaika nebo silně zašlé spáry<small>kuchyně, předsíň, sprchový kout</small></span><b>od 140 Kč / m²</b></div>
+        <div class="prow"><span>Čištění spár v koupelně<small>malá koupelna od 1 500 Kč · velká koupelna od 2 500 Kč</small></span><b>od 1 500 Kč</b></div>
+        <div class="prow"><span>Čištění sprchového koutu a parní dezinfekce koupelny<small>parní dezinfekce párou 150 °C a odstranění vodního kamene — cena za jednu koupelnu / sprchový kout</small></span><b>od 1 500 Kč</b></div>
+        <div class="prow"><span>Nový silikon kolem vany / sprchy<small>odstranění starého silikonu a nový silikon kolem vany, sprchového koutu nebo umyvadla</small></span><b>od 1 500 Kč</b></div>
+      </div>
+      <p class="price-note">U malých zakázek v koupelně platí minimální cena výjezdu 1 000 Kč. Parní dezinfekce koupelny probíhá párou o teplotě 150 °C, která ničí bakterie, viry i roztoče.</p>
+    </div>
+
+    <div class="price-panel" id="panel-servis">
+      <div class="price-table">
+        <div class="prow"><span>Kompletní čištění sušičky — rozeberu ji a vyčistím i zevnitř<small>v ceně je vyzvednutí sušičky u vás doma, její odvoz, kompletní vyčištění (výměník, filtry, vzduchové cesty i vnitřní prostory) a dovoz zpět · suší rychleji a šetří energii</small></span><b>od 2 500 Kč</b></div>
+        <div class="prow"><span>Kompletní čištění pračky<small>vodní kámen, usazené detergenty, těsnění, odstranění zápachu</small></span><b>700 Kč / ks</b></div>
+        <div class="prow"><span><b style="white-space:normal">Balíček kompletní péče o domov</b><small>hloubkové čištění hlavní sedačky + kompletní čištění pračky</small></span><b>od 2 990 Kč</b></div>
+        <div class="prow"><span>Hodinový manžel — údržba, montáž nábytku, zapojení spotřebičů<small>pouze zapojení, bez zásahu do elektroinstalace</small></span><b>450 Kč / hod</b></div>
+        <div class="prow"><span>Diagnostika pračky / sušičky u zákazníka</span><b>700 Kč</b></div>
+      </div>
+      <div class="warn-box"><b>⚠ Nenechávejte sušičku běžet, dokud se nerozbije.</b> Hodně lidí nechá sušičku sušit tak dlouho, až se úplně pokazí — a pak musí kupovat novou. Přitom stačí včasné kompletní čištění od 2 500 Kč: sušičku si u vás doma vyzvednu, odvezu ji, rozeberu a vyčistím zevnitř včetně výměníku a vzduchových cest — a zase vám ji přivezu zpět. Suší pak rychle, tiše a úsporně, a vyčištění vyjde na zlomek ceny nové sušičky.</div>
+    </div>
+
+    <p class="price-note">Ceny jsou orientační — záleží na typu znečištění, délce čištění a času na zakázce. Většinou cenu řeknu přesně podle fotky, kterou mi pošlete. Když to podle fotky nejde poznat, řeknu ji hned na místě, jakmile uvidím, v jakém stavu je to, co se má čistit.</p>
+
+    <div style="height:28px"></div>
+    <div class="ben-grid">
+      <div class="ben"><div class="big">−10 %</div><h3>Sousedská sleva</h3><p>Domluvte se jako sousedi ze stejné ulice a každý z vás dostane 10 % slevu na celou objednávku.</p></div>
+      <div class="ben"><div class="big">až −50 %</div><h3>Věrnostní sleva</h3><p>Využijte služby aspoň dvakrát do roka a na další zakázku získáte slevu až 50 %.</p></div>
+      <div class="ben"><div class="big">Zdarma</div><h3>Doprava po Brně</h3><p>Po Brně je doprava zdarma. Mimo Brno účtuji 10 Kč/km. Minimální cena výjezdu je 1 000 Kč.</p></div>
+      <div class="ben"><div class="big">Zdarma</div><h3>Vůně po čištění</h3><p>Aplikace příjemné vůně / parfému po vyčištění je vždy zdarma.</p></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- KALKULACKA -->
+<section id="kalkulacka">
+  <div class="wrap">
+    <p class="kicker">Kalkulačka ceny</p>
+    <h2>Naklikejte si, co chcete vyčistit — cenu vidíte hned</h2>
+    <p class="sub">Kalkulačka má teď stejné záložky jako ceník výše — Sedačky &amp; čalounění, Matrace, Auto &amp; děti, Pára, Koupelna a Čištění spotřebičů &amp; hodinový manžel. Kliknete na kategorii a vidíte jen její položky, stejně jako v ceníku: hledáte matraci, kliknete na Matrace; chcete sedačku, kliknete na Sedačky &amp; čalounění; hledáte spáry nebo nový silikon, kliknete na Koupelnu. Naklikejte si položky tlačítky +/−, doplňte jméno, adresu a telefon a odešlete mi je e-mailem na mkfresh@seznam.cz — uvidím rovnou, o co máte zájem. Pak vám odepíšu a nabídnu volný termín. Platí se až po vyčištění u vás doma, nic předem.</p>
+    <div class="calc-grid">
+      <div class="calc-items" id="calcItems">
+        <div class="calc-tabs" role="tablist" aria-label="Kategorie kalkulačky">
+          <button type="button" class="tab calc-tab active" data-ctab="sedacky" role="tab" aria-selected="true">Sedačky &amp; čalounění</button>
+          <button type="button" class="tab calc-tab" data-ctab="matrace" role="tab" aria-selected="false">Matrace</button>
+          <button type="button" class="tab calc-tab" data-ctab="auto" role="tab" aria-selected="false">Auto &amp; děti</button>
+          <button type="button" class="tab calc-tab" data-ctab="para" role="tab" aria-selected="false">Pára</button>
+          <button type="button" class="tab calc-tab" data-ctab="koupelna" role="tab" aria-selected="false">Koupelna</button>
+          <button type="button" class="tab calc-tab" data-ctab="servis" role="tab" aria-selected="false">Čištění spotřebičů &amp; hodinový manžel</button>
+        </div>
+        <p class="calc-hint">Vyberte kategorii stejně jako v ceníku výše — uvidíte jen položky z ní. Naklikané množství se zachová i při přepínání kategorií a všechno se sečte dole v souhrnu vpravo.</p>
+        <div class="calc-panel active" data-cpanel="sedacky">
+          <div class="calc-group-head"><h3>Sedačky &amp; čalounění</h3><p>Sedačky, křesla, židle a koberce — stejně jako v ceníku výše.</p></div>
+          <div class="calc-row" data-name="Sedačka 3místná" data-price="1300"><div class="calc-info"><b>Sedačka 3místná</b><span>hloubkové extrakční čištění · od 1 300 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat sedačku 3místnou">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat sedačku 3místnou">+</button></div></div>
+        <div class="calc-row" data-name="Sedačka tvar L" data-price="1600"><div class="calc-info"><b>Sedačka tvar L</b><span>od 1 600 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat sedačku tvar L">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat sedačku tvar L">+</button></div></div>
+        <div class="calc-row" data-name="Sedačka tvar U" data-price="1900"><div class="calc-info"><b>Sedačka tvar U</b><span>od 1 900 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat sedačku tvar U">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat sedačku tvar U">+</button></div></div>
+        <div class="calc-row" data-name="Křeslo" data-price="550"><div class="calc-info"><b>Křeslo</b><span>od 550 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat křeslo">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat křeslo">+</button></div></div>
+        <div class="calc-row" data-name="Kancelářská židle" data-price="200"><div class="calc-info"><b>Kancelářská židle</b><span>textilní / čalouněná · od 200 Kč / ks</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat kancelářskou židli">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat kancelářskou židli">+</button></div></div>
+        <div class="calc-row" data-name="Jídelní židle" data-price="120"><div class="calc-info"><b>Jídelní židle</b><span>sedák a opěrka · od 120 Kč / ks</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat jídelní židli">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat jídelní židli">+</button></div></div>
+        <div class="calc-row" data-name="Taburet / podnožka" data-price="250"><div class="calc-info"><b>Taburet / podnožka</b><span>od 250 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat taburet">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat taburet">+</button></div></div>
+        <div class="calc-row" data-name="Plošný koberec celoplošný (m²)" data-price="45"><div class="calc-info"><b>Plošný koberec celoplošný</b><span>od 45 Kč / m² — počet = počet m²</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat metr čtvereční koberce">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat metr čtvereční koberce">+</button></div></div>
+        <div class="calc-row" data-name="Kusový koberec malý (do 2 m²)" data-price="350"><div class="calc-info"><b>Kusový koberec malý (do 2 m²)</b><span>350 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat malý kusový koberec">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat malý kusový koberec">+</button></div></div>
+        <div class="calc-row" data-name="Kusový koberec střední (do 5 m²)" data-price="550"><div class="calc-info"><b>Kusový koberec střední (do 5 m²)</b><span>550 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat střední kusový koberec">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat střední kusový koberec">+</button></div></div>
+        <div class="calc-row" data-name="Kožená sedačka — čištění a výživa kůže" data-price="1900"><div class="calc-info"><b>Kožená sedačka — čištění a výživa kůže</b><span>od 1 900 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat koženou sedačku">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat koženou sedačku">+</button></div></div>
+        </div>
+        <div class="calc-panel" data-cpanel="matrace">
+          <div class="calc-group-head"><h3>Matrace</h3><p>Všechny matrace čistím oboustranně.</p></div>
+          <div class="calc-row" data-name="Dětská matrace (do 70×140 cm)" data-price="450"><div class="calc-info"><b>Dětská matrace (do 70×140 cm)</b><span>čištění oboustranně · 450 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat dětskou matraci">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat dětskou matraci">+</button></div></div>
+        <div class="calc-row" data-name="Matrace jednolůžková" data-price="750"><div class="calc-info"><b>Matrace jednolůžková (do 90×200 cm)</b><span>čištění oboustranně · 750 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat jednolůžkovou matraci">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat jednolůžkovou matraci">+</button></div></div>
+        <div class="calc-row" data-name="Matrace střední (120–140×200 cm)" data-price="1050"><div class="calc-info"><b>Matrace střední (120–140×200 cm)</b><span>čištění oboustranně · 1 050 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat střední matraci">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat střední matraci">+</button></div></div>
+        <div class="calc-row" data-name="Matrace manželská (160×200 cm)" data-price="1250"><div class="calc-info"><b>Matrace manželská (160×200 cm)</b><span>čištění oboustranně · 1 250 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat manželskou matraci">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat manželskou matraci">+</button></div></div>
+        <div class="calc-row" data-name="Matrace extra velká (180×200 cm a více)" data-price="1450"><div class="calc-info"><b>Matrace extra velká (180×200 cm a více)</b><span>čištění oboustranně · 1 450 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat extra velkou matraci">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat extra velkou matraci">+</button></div></div>
+        </div>
+        <div class="calc-panel" data-cpanel="auto">
+          <div class="calc-group-head"><h3>Auto &amp; děti</h3><p>Auto čistím jen u vás doma — potřebuji zásuvku a přístup k vodě. Sedačky z auta nevytahuji.</p></div>
+          <div class="calc-row" data-name="Čalouněné sedačky v autě (přední + zadní)" data-price="1200"><div class="calc-info"><b>Čalouněné sedačky v autě (přední + zadní)</b><span>od 1 200 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat čištění sedaček v autě">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat čištění sedaček v autě">+</button></div></div>
+        <div class="calc-row" data-name="Tepování koberců v autě" data-price="450"><div class="calc-info"><b>Tepování koberců v autě &amp; autokoberců</b><span>od 450 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat tepování koberců v autě">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat tepování koberců v autě">+</button></div></div>
+        <div class="calc-row" data-name="Hloubkové čištění kufru auta" data-price="400"><div class="calc-info"><b>Hloubkové čištění kufru</b><span>od 400 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat čištění kufru">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat čištění kufru">+</button></div></div>
+        <div class="calc-row" data-name="Kompletní čištění čalounění v autě" data-price="2700"><div class="calc-info"><b>Kompletní čištění čalounění v autě</b><span>sedačky, koberce a stropnice · sedačky z auta nevytahuji, čištění probíhá přímo v autě u vás doma · od 2 700 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat kompletní čištění čalounění v autě">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat kompletní čištění čalounění v autě">+</button></div></div>
+        <div class="calc-row" data-name="Dětská autosedačka / vajíčko" data-price="450"><div class="calc-info"><b>Dětská autosedačka / vajíčko</b><span>čištění + parní dezinfekce · 450 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat dětskou autosedačku">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat dětskou autosedačku">+</button></div></div>
+        <div class="calc-row" data-name="Dětský kočárek" data-price="650"><div class="calc-info"><b>Dětský kočárek</b><span>od 650 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat dětský kočárek">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat dětský kočárek">+</button></div></div>
+        </div>
+        <div class="calc-panel" data-cpanel="para">
+          <div class="calc-group-head"><h3>Pára</h3><p>Parní dezinfekce párou 150 °C ničí bakterie, viry i roztoče hluboko ve vláknech.</p></div>
+          <div class="calc-steam"><strong>Pára <span>150 °C</span> — malé lákadlo ke každému čištění</strong><p>Pára o teplotě 150 °C proniká hluboko do vláken a ničí bakterie, viry i roztoče — bez chemie. Přidejte si parní dezinfekci k sedačce, křeslu nebo matraci od 400 Kč.</p></div>
+          <div class="calc-row" data-name="Parní dezinfekce" data-price="400"><div class="calc-info"><b>Parní dezinfekce čalounění / matrací</b><span>pára 150 °C proniká hluboko do vláken, ničí bakterie, viry i roztoče · od 400 Kč / ks</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat parní dezinfekci">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat parní dezinfekci">+</button></div></div>
+        <div class="calc-row" data-name="Parní čištění a odmaštění kuchyňské linky, trub a sporáku" data-price="750"><div class="calc-info"><b>Parní čištění a odmaštění kuchyňské linky, trub a sporáku</b><span>čištění a odmaštění · od 750 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat parní čištění kuchyně">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat parní čištění kuchyně">+</button></div></div>
+        <div class="calc-row" data-name="Biologické enzymatické čištění" data-price="500"><div class="calc-info"><b>Biologické enzymatické čištění</b><span>zápach a skvrny po mazlíčcích · od 500 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat enzymatické čištění">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat enzymatické čištění">+</button></div></div>
+        </div>
+        <div class="calc-panel" data-cpanel="koupelna">
+          <div class="calc-group-head"><h3>Koupelna</h3><p>Spáry, sprchový kout, koupelna a nový silikon — stejně jako v ceníku výše.</p></div>
+          <div class="calc-row" data-name="Parní čištění spár, obkladů a dlažby — standardní podlaha (m²)" data-price="95"><div class="calc-info"><b>Parní čištění spár, obkladů a dlažby — standardní podlaha</b><span>dlažba 30×30 cm a větší · od 95 Kč / m² — počet = počet m²</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat metr čtvereční parního čištění spár">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat metr čtvereční parního čištění spár">+</button></div></div>
+        <div class="calc-row" data-name="Parní čištění spár — malé obklady, mozaika (m²)" data-price="140"><div class="calc-info"><b>Parní čištění spár — malé obklady, mozaika, silně zašlé spáry</b><span>od 140 Kč / m² — počet = počet m²</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat metr čtvereční čištění malých obkladů">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat metr čtvereční čištění malých obkladů">+</button></div></div>
+        <div class="calc-row" data-name="Čištění spár — velká koupelna" data-price="2500"><div class="calc-info"><b>Čištění spár — velká koupelna</b><span>rodinný dům, obklady až ke stropu, vana i sprchový kout · od 2 500 Kč (malá koupelna od 1 500 Kč — viz sprchový kout / koupelna níže)</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat čištění spár velké koupelny">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat čištění spár velké koupelny">+</button></div></div>
+        <div class="calc-row" data-name="Čištění sprchového koutu / koupelny s parní dezinfekcí" data-price="1500"><div class="calc-info"><b>Čištění sprchového koutu / koupelny s parní dezinfekcí</b><span>parní dezinfekce párou 150 °C a odstranění vodního kamene · od 1 500 Kč za koupelnu / sprchový kout</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat dezinfekci koupelny">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat dezinfekci koupelny">+</button></div></div>
+        <div class="calc-row" data-name="Nový silikon kolem vany / sprchy" data-price="1500"><div class="calc-info"><b>Nový silikon kolem vany / sprchy</b><span>odstranění starého silikonu a nový silikon kolem vany, sprchového koutu nebo umyvadla · od 1 500 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat nový silikon kolem vany">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat nový silikon kolem vany">+</button></div></div>
+        </div>
+        <div class="calc-panel" data-cpanel="servis">
+          <div class="calc-group-head"><h3>Čištění spotřebičů &amp; hodinový manžel</h3><p>Sušičku vyzvednu u vás doma, odvezu, vyčistím a dovezu zpět.</p></div>
+          <div class="calc-row" data-name="Kompletní čištění sušičky vč. dopravy" data-price="2500"><div class="calc-info"><b>Kompletní čištění sušičky</b><span>vč. vyzvednutí u vás doma, odvozu a dovozu zpět · od 2 500 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat kompletní čištění sušičky">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat kompletní čištění sušičky">+</button></div></div>
+        <div class="calc-row" data-name="Kompletní čištění pračky" data-price="700"><div class="calc-info"><b>Kompletní čištění pračky</b><span>700 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat kompletní čištění pračky">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat kompletní čištění pračky">+</button></div></div>
+        <div class="calc-row" data-name="Balíček kompletní péče o domov" data-price="2990"><div class="calc-info"><b>Balíček kompletní péče o domov</b><span>sedačka + kompletní čištění pračky · od 2 990 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat balíček péče o domov">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat balíček péče o domov">+</button></div></div>
+        <div class="calc-row" data-name="Hodinový manžel (hod)" data-price="450"><div class="calc-info"><b>Hodinový manžel</b><span>450 Kč / hod — počet = počet hodin</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat hodinu hodinového manžela">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat hodinu hodinového manžela">+</button></div></div>
+        <div class="calc-row" data-name="Diagnostika pračky / sušičky" data-price="700"><div class="calc-info"><b>Diagnostika pračky / sušičky</b><span>u zákazníka · 700 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat diagnostiku">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat diagnostiku">+</button></div></div>
+        </div>
+      </div>
+      <div class="calc-summary">
+        <h3>Vaše kalkulace</h3>
+        <p class="calc-empty" id="calcEmpty">Zatím jste nic nevybrali. Klikněte na + u toho, co chcete vyčistit.</p>
+        <ul class="calc-lines" id="calcLines" style="display:none"></ul>
+        <div class="calc-total" id="calcTotal">0 Kč</div>
+        <p id="calcNote">Orientační cena „od“. Většinou ji řeknu přesně podle fotky, kterou mi pošlete — když to podle fotky nejde, řeknu ji hned na místě, jakmile uvidím stav toho, co se má čistit.</p>
+        <div class="calc-form" id="calcForm">
+          <p class="calc-form-title">Kam mám přijet a komu se ozvat?</p>
+          <div class="calc-field">
+            <label for="calcName">Jméno</label>
+            <input type="text" id="calcName" name="jmeno" autocomplete="name" placeholder="Vaše jméno">
+          </div>
+          <div class="calc-field">
+            <label for="calcAddress">Adresa (ulice, obec)</label>
+            <input type="text" id="calcAddress" name="adresa" autocomplete="street-address" placeholder="Ulice a číslo, obec">
+          </div>
+          <div class="calc-field">
+            <label for="calcPhone">Telefon</label>
+            <input type="tel" id="calcPhone" name="telefon" autocomplete="tel" inputmode="tel" placeholder="Váš telefon">
+          </div>
+          <div class="calc-field">
+            <label for="calcNoteField">Poznámka (nepovinné)</label>
+            <textarea id="calcNoteField" name="poznamka" rows="2" placeholder="Např. kdy se vám to hodí, patro, parkování…"></textarea>
+          </div>
+        </div>
+        <p class="calc-pay-note"><b>Platí se až po vyčištění u vás doma — nic předem.</b> Až poptávku dostanu, odepíšu vám a nabídnu volný termín.</p>
+        <div class="calc-error" id="calcError" role="alert" aria-live="polite">Nejdřív si prosím naklikejte, co chcete vyčistit — tlačítky + u jednotlivých položek vlevo. Bez vybraných položek není co poslat.</div>
+        <a class="btn btn-call-strong" href="tel:+420792256515" style="width:100%;margin-bottom:10px">📞 Zavolat Milanovi: 792 256 515</a>
+        <a class="btn btn-ghost-w" id="calcMail" href="mailto:mkfresh@seznam.cz?subject=Popt%C3%A1vka%20z%20kalkula%C4%8Dky%20MKfresh" style="width:100%;margin-bottom:10px">✉️ Poslat kalkulaci e-mailem</a>
+        <p class="calc-consent">Odesláním poptávky souhlasíte se zpracováním uvedených údajů (jméno, adresa, telefon, poznámka) pro vyřízení vaší poptávky a s <a href="#obchodni-podminky">obchodními podmínkami</a> a <a href="#osobni-udaje">ochranou osobních údajů</a>. Kalkulačka je jen orientační poptávka — závazná objednávka vzniká až domluvou termínu a ceny.</p>
+        <button type="button" class="btn btn-ghost-w" id="calcReset" style="width:100%;margin-top:10px">Vynulovat kalkulačku</button>
+        <p style="margin-top:14px;font-size:13.5px">Doprava po Brně zdarma, mimo Brno 10 Kč/km (v kalkulaci není započtená). Minimální cena výjezdu je 1 000 Kč.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- JAK TO PROBIHA -->
+<section>
+  <div class="wrap">
+    <p class="kicker">Jak to probíhá</p>
+    <h2>Od zavolání k čisté sedačce ve 4 krocích</h2>
+    <p class="sub">Žádné formuláře a čekání na odpověď. Nejrychlejší je zavolat nebo poslat fotku.</p>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><h3>Zavoláte nebo pošlete fotku</h3><p>Popíšete, co potřebujete vyčistit. Podle fotky rovnou odhadnu cenu.</p></div>
+      <div class="step"><div class="step-num">2</div><h3>Domluvíme termín a cenu</h3><p>Domluvíme den a čas, který vám vyhovuje. Cenu většinou řeknu už podle fotky — když to podle ní nejde, tak hned na místě, jakmile uvidím, v jakém stavu sedačka je.</p></div>
+      <div class="step"><div class="step-num">3</div><h3>Přijedu a vyčistím u vás</h3><p>Veškeré vybavení si přivezu. Pracuji čistě a ohleduplně k vašemu bytu.</p></div>
+      <div class="step"><div class="step-num">4</div><h3>Platíte až po dokončení</h3><p>Výsledek si společně zkontrolujeme. Platba až když jste spokojení.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- UKAZKY -->
+<section class="grey" id="ukazky">
+  <div class="wrap">
+    <p class="kicker">Ukázky mojí práce</p>
+    <h2>Před a po — skutečné zakázky</h2>
+    <p class="sub">Fotky z reálných zakázek v Brně a okolí ze stránek mkfresh.cz a Reference. Vyberte si typ práce, která vás zajímá — sedačku, matraci, židli, koberec, spotřebič nebo hodinového manžela.</p>
+    <div class="gal-filters" role="group" aria-label="Filtr ukázek práce">
+      <button class="tab gal-filter active" data-filter="vse">Vše</button>
+      <button class="tab gal-filter" data-filter="sedacky">Sedačky</button>
+      <button class="tab gal-filter" data-filter="matrace">Matrace</button>
+      <button class="tab gal-filter" data-filter="koberce">Koberce</button>
+      <button class="tab gal-filter" data-filter="zidle">Křesla &amp; židle</button>
+      <button class="tab gal-filter" data-filter="spotrebice">Spotřebiče</button>
+      <button class="tab gal-filter" data-filter="domov">Hodinový manžel</button>
+    </div>
+    <div class="gal-grid">
+      <article class="gal-card" data-cat="sedacky">
+        <img src="assets/prace-sedacka-svetla.jpg" alt="Světlá rohová sedačka před a po čištění — silně znečištěná látka a po čištění opět čistá" loading="lazy">
+        <div><div class="ba-tags"><span>Před</span><span class="after">Po</span></div><h3>Zachráněná světlá rohová sedačka</h3><p>Světlá látka a rozlité tekutiny — sedačka, která vypadala na odepsání. Hloubkové čištění ji zachránilo, nemusela se kupovat nová.</p></div>
+      </article>
+      <article class="gal-card" data-cat="sedacky">
+        <img src="assets/prace-sedacka-rozkladaci.jpg" alt="Rozkládací sedačka s vysouvacím lůžkem před a po hloubkovém čištění" loading="lazy">
+        <div><div class="ba-tags"><span>Před</span><span class="after">Po</span></div><h3>Rozkládací sedačka včetně lůžka</h3><p>Kompletní sedací souprava i s vysouvacím lůžkem. Pryč jsou zašlé mapy a skvrny od tekutin.</p></div>
+      </article>
+      <article class="gal-card" data-cat="sedacky">
+        <img src="assets/prace-sedacka-vzorovana.jpg" alt="Pestrá vzorovaná sedačka před a po čištění — zašedlé barvy a po čištění opět živý vzor" loading="lazy">
+        <div><div class="ba-tags"><span>Před</span><span class="after">Po</span></div><h3>Pestrá vzorovaná sedačka</h3><p>Usazený prach a zašedlé barvy z běžného užívání. Po extrakčním čištění barvy vzoru znovu vynikly.</p></div>
+      </article>
+      <article class="gal-card" data-cat="matrace">
+        <img src="assets/matrace.jpg" alt="Matrace před a po hloubkovém čištění — vlevo silně zašpiněná, vpravo zářivě bílá" loading="lazy">
+        <div><div class="ba-tags"><span>Před</span><span class="after">Po</span></div><h3>Hloubkové čištění matrace</h3><p>Silné zašpinění, mapy od potu a rozlitých tekutin. Extrakční čištění odstranilo skvrny, hloubkové nečistoty i alergeny a vrátilo matraci bílou barvu.</p></div>
+      </article>
+      <article class="gal-card" data-cat="matrace">
+        <img src="assets/ukazka-matrace-detail.jpg" alt="Detail matrace před a po čištění — vlevo mapy od potu a tekutin, vpravo čistá bílá matrace" loading="lazy">
+        <div><div class="ba-tags"><span>Před</span><span class="after">Po</span></div><h3>Matrace zblízka</h3><p>Detail stejné zakázky: mapy od potu a rozlitých tekutin před čištěním — a zářivě bílá matrace po něm.</p></div>
+      </article>
+      <article class="gal-card" data-cat="koberce">
+        <img src="assets/ukazka-koberec.jpg" alt="Koberec s velkou tmavou skvrnou před čištěním a po něm — skvrna je pryč" loading="lazy">
+        <div><div class="ba-tags"><span>Před</span><span class="after">Po</span></div><h3>Koberec s velkou skvrnou</h3><p>Velká tmavá skvrna uprostřed koberce v obýváku. Po hloubkovém čištění po ní nezůstala ani stopa.</p></div>
+      </article>
+      <article class="gal-card" data-cat="zidle">
+        <img src="assets/ukazka-kreslo.jpg" alt="Růžové křeslo před a po čištění — zašlé čalounění a po čištění oživená barva" loading="lazy">
+        <div><div class="ba-tags"><span>Před</span><span class="after">Po</span></div><h3>Růžové křeslo</h3><p>Zašlé křeslo ze stejné zakázky jako koberec výše. Po vyčištění čalounění znovu ožilo.</p></div>
+      </article>
+      <article class="gal-card" data-cat="zidle">
+        <img src="assets/prace-kresilko-semis.jpg" alt="Semišové křesílko před a po šetrném čištění — zaschlé skvrny a bílé fleky jsou pryč" loading="lazy">
+        <div><div class="ba-tags"><span>Před</span><span class="after">Po</span></div><h3>Semišové křesílko</h3><p>Zaschlé skvrny a bílé fleky na jemném semišovém potahu. Šetrné čištění skvrny odstranilo a semiš nepoškodilo.</p></div>
+      </article>
+      <article class="gal-card" data-cat="zidle">
+        <img src="assets/prace-zidle-herni.jpg" alt="Herní židle DXRacer před a po čištění — zaprášený potah a po čištění čistá židle" loading="lazy">
+        <div><div class="ba-tags"><span>Před</span><span class="after">Po</span></div><h3>Herní židle DXRacer</h3><p>Usazený prach, drobky a chlupy zachycené v textilním potahu a záhybech sedáku. Po důkladném čištění je židle jako nová.</p></div>
+      </article>
+      <article class="gal-card" data-cat="sedacky">
+        <img src="assets/prace-spinava-voda.jpg" alt="Špinavá voda vylévaná do záchodu po extrakčním čištění sedačky" loading="lazy">
+        <div><div class="ba-tags"><span>Výsledek extrakce</span></div><h3>Co z vaší sedačky skutečně vycucneme</h3><p>Sedačka může na první pohled vypadat čistě, ale hluboko ve vláknech se roky usazuje prach, pot a mastnota. Tohle všechno z ní extrakce vytáhne.</p></div>
+      </article>
+      <article class="gal-card" data-cat="spotrebice">
+        <img src="assets/prace-pracka.jpg" alt="Buben pračky před a po kompletním čištění, dezinfekci a odvápnění" loading="lazy">
+        <div><div class="ba-tags"><span>Před</span><span class="after">Po</span></div><h3>Kompletní čištění pračky</h3><p>Usazený vodní kámen, zašlá guma bubnu, usazeniny a nepříjemný zápach. Po důkladném čištění a dezinfekci pračka pere zase hygienicky čistě.</p></div>
+      </article>
+      <article class="gal-card" data-cat="spotrebice">
+        <img src="assets/prace-pracka-suplik.jpg" alt="Dávkovací šuplík pračky před a po čištění — zažloutlý plast s nánosy prášku a po čištění čistý" loading="lazy">
+        <div><div class="ba-tags"><span>Před</span><span class="after">Po</span></div><h3>Šuplík pračky na prací prostředky</h3><p>Zažloutlý plast, nánosy zaschlého pracího prášku, aviváže, vodního kamene a plísně. I dávkovací šuplík jde vrátit do čistého stavu.</p></div>
+      </article>
+      <article class="gal-card" data-cat="domov">
+        <img src="assets/prace-koupelna-skrinka.jpg" alt="Koupelna před a po montáži koupelnové skříňky se zrcadlem hodinovým manželem" loading="lazy">
+        <div><div class="ba-tags"><span>Před</span><span class="after">Po</span></div><h3>Montáž koupelnové skříňky</h3><p>Kompletní služba hodinového manžela: objednání, dovoz, složení a montáž koupelnové skříňky na místo.</p></div>
+      </article>
+      <article class="gal-card" data-cat="domov">
+        <img src="assets/prace-madlo-vana.jpg" alt="Vana před a po montáži bezpečnostního madla nad vanu" loading="lazy">
+        <div><div class="ba-tags"><span>Před</span><span class="after">Po</span></div><h3>Bezpečnostní madlo nad vanu</h3><p>Přesné vyměření, spolehlivé provrtání obkladů a pevná instalace opěrného madla pro bezpečný vstup a výstup z vany.</p></div>
+      </article>
+    </div>
+    <p class="price-note" style="margin-top:18px">Máte doma něco podobného? Pošlete mi fotku a řeknu vám rovnou, co s tím půjde udělat a kolik to bude stát. <a href="tel:+420792256515" style="font-weight:800;color:var(--amber-strong)">Zavolat: 792 256 515</a></p>
+  </div>
+</section>
+
+<!-- HODNOCENI -->
+<section id="hodnoceni">
+  <div class="wrap">
+    <div class="review-hero">
+      <div><div class="review-score">5,0</div><div class="stars">★★★★★</div><span class="review-max">z 5 — maximum</span></div>
+      <div>
+        <h2 style="color:#fff;margin-bottom:6px">Co na mě říkají zákazníci</h2>
+        <p>Na Firmy.cz mám hodnocení <b style="color:#fff">5,0 z 5 hvězdiček — tedy nejvyšší možné, maximum</b>. Číslo 6 není známka, ale počet recenzí, které mi zákazníci napsali — a všechny jsou za plný počet. Přečtěte si je sami, přímo na Firmy.cz, kde si je může ověřit každý:</p>
+        <div style="margin-top:20px;display:flex;flex-wrap:wrap;gap:10px">
+          <a class="btn btn-amber" href="https://www.firmy.cz/detail/14016938-mkfresh-cisteni-brno-stare-brno.html" target="_blank" rel="noopener">⭐ Přečíst recenze na Firmy.cz →</a>
+          <a class="btn btn-ghost-w" href="tel:+420792256515">Chci taky vyčistit — 792 256 515</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KONTAKT -->
+<section class="soft" id="kontakt" style="padding-top:20px">
+  <div class="wrap">
+    <p class="kicker">Kontakt</p>
+    <h2>Objednejte si čištění ještě dnes</h2>
+    <p class="sub">Nejrychlejší je zavolat. Nebo pošlete fotku sedačky e-mailem a já se ozvu s cenou a volnými termíny.</p>
+    <div class="contact-grid">
+      <div class="contact-card">
+        <h3>MKfresh Čištění — Milan Kocmánek</h3>
+        <div class="crow"><span>Telefon</span><a href="tel:+420792256515">+420 792 256 515</a></div>
+        <div class="crow"><span>E-mail</span><a href="mailto:mkfresh@seznam.cz">mkfresh@seznam.cz</a></div>
+        <div class="crow"><span>Sídlo</span><b>Nové sady 988/2, Brno – Staré Brno</b></div>
+        <div class="crow"><span>Oblast</span><b>Brno a okolí</b></div>
+        <div class="crow"><span>IČO</span><b>29598613</b></div>
+        <div class="crow"><span>Web</span><b>mkfresh.cz</b></div>
+      </div>
+      <div class="contact-card" style="background:var(--dark-bg);color:#fff;border-color:transparent">
+        <h3 style="color:#fff">Nezávazná kalkulace zdarma</h3>
+        <p style="color:rgba(255,255,255,.75);margin:0 0 20px">Pošlete fotku sedačky, matrace nebo koberce a napište, odkud jste. Ozvu se s cenou — většinou ji řeknu přesně už podle fotky — a s nejbližším volným termínem.</p>
+        <a class="btn btn-amber" href="tel:+420792256515" style="width:100%;margin-bottom:10px">📞 Zavolat: 792 256 515</a>
+        <a class="btn btn-ghost-w" href="sms:+420792256515" style="width:100%;margin-bottom:10px">💬 Poslat SMS</a>
+        <a class="btn btn-ghost-w" href="mailto:mkfresh@seznam.cz?subject=Popt%C3%A1vka%20%C4%8Di%C5%A1t%C4%9Bn%C3%AD%20MKfresh" style="width:100%;margin-bottom:10px">✉️ Napsat e-mail</a>
+        <a class="btn btn-ghost-w" href="mailto:mkfresh@seznam.cz?subject=Popt%C3%A1vka%20%C4%8Di%C5%A1t%C4%9Bn%C3%AD%20%E2%80%93%20pos%C3%ADl%C3%A1m%20fotku" style="width:100%">✉️ Poslat fotku e-mailem</a>
+        <p style="font-size:13.5px;color:rgba(255,255,255,.55);margin:14px 0 0">Minimální cena výjezdu je 1 000 Kč. Po Brně je doprava zdarma, mimo Brno 10 Kč/km.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- OBCHODNI PODMINKY A GDPR -->
+<section id="obchodni-podminky" style="padding-top:20px">
+  <div class="wrap">
+    <p class="kicker">Právní informace</p>
+    <h2>Obchodní podmínky a ochrana osobních údajů</h2>
+    <p class="sub">Stručně a srozumitelně: jak u MKfresh funguje objednávka, cena, platba, storno a reklamace — a jak nakládám s vašimi údaji.</p>
+    <div class="legal-grid">
+      <article class="legal-card" aria-labelledby="op-title">
+        <h3 id="op-title">Obchodní podmínky</h3>
+        <div class="legal-provider">
+          <p><b>Poskytovatel služeb:</b><br>
+          Milan Kocmánek – MKfresh Čištění<br>
+          Nové sady 988/2, 602 00 Brno – Staré Brno<br>
+          IČO: 29598613<br>
+          Tel.: <a href="tel:+420792256515">+420 792 256 515</a> · E-mail: <a href="mailto:mkfresh@seznam.cz">mkfresh@seznam.cz</a><br>
+          Web: mkfresh.cz</p>
+        </div>
+
+        <h4>1. Objednávka služeb</h4>
+        <p>Služby si můžete objednat telefonicky, SMS nebo e-mailem. Poptávku můžete poslat i přes kalkulačku na tomto webu — kalkulačka slouží jen jako orientační poptávka, není to závazná objednávka. Závazná objednávka vzniká až ve chvíli, kdy se společně domluvíme na konkrétní službě, termínu a ceně (telefonicky, SMS nebo e-mailem).</p>
+        <p>Pracuji v Brně a okolí, v pracovní dny pondělí, úterý, sobota a neděle, vždy po předchozí domluvě.</p>
+
+        <h4>2. Cena služeb</h4>
+        <p>Ceny uvedené na webu a v kalkulačce jsou orientační ceny „od“ — konečná cena závisí na typu a míře znečištění, velikosti a době trvání práce.</p>
+        <p>Cenu si potvrdíme předem podle fotky, kterou mi pošlete — žádné překvapení na místě. U silnějšího znečištění, které z fotky nejde poznat, cenu upřesním na místě ještě před zahájením práce, abyste ji mohli schválit. Bez vašeho souhlasu s cenou práci nezahájím.</p>
+        <ul>
+          <li>Doprava po Brně je zdarma.</li>
+          <li>Mimo Brno účtuji dopravu 10 Kč/km.</li>
+          <li>Minimální cena výjezdu je 1 000 Kč.</li>
+        </ul>
+        <p>Uvedené slevy (sousedská, věrnostní) se uplatňují podle podmínek popsaných u ceníku na tomto webu.</p>
+
+        <h4>3. Platba</h4>
+        <p>Platí se až po dokončení práce u vás doma — nikdy ne předem. Platbu přijímám hotově, případně převodem na účet podle předchozí dohody. Po zaplacení vám na vyžádání vystavím doklad.</p>
+
+        <h4>4. Průběh služby u vás doma</h4>
+        <p>Veškeré vybavení a čisticí prostředky si přivezu. U čištění interiéru auta potřebuji u vás přístup k elektrické zásuvce a k vodě; čištění probíhá přímo v autě u vašeho domu a sedačky z auta nevytahuji. U kompletního čištění sušičky si spotřebič u vás vyzvednu, odvezu k vyčištění a po vyčištění vám ho dovezu zpět — vše je zahrnuto v ceně služby.</p>
+        <p>Prosím, zajistěte přístup k čištěným věcem a prostor pro práci. Cennosti a křehké předměty v blízkosti pracovního prostoru si prosím předem odložte.</p>
+
+        <h4>5. Změna a zrušení termínu</h4>
+        <p>Domluvený termín můžete zdarma změnit nebo zrušit, stačí mi dát vědět předem — telefonicky, SMS nebo e-mailem, ideálně nejpozději den předem. Stejně tak vás budu včas informovat já, pokud by termín z mé strany nešlo dodržet, a nabídnu náhradní termín.</p>
+
+        <h4>6. Reklamace služeb</h4>
+        <p>Pokud nebudete s výsledkem spokojeni, ozvěte se mi prosím co nejdříve po provedení služby — nejlépe hned při předání práce, případně bez zbytečného odkladu poté, co vadu zjistíte. Reklamaci vyřídím bez zbytečného odkladu.</p>
+        <p>Oprávněnou reklamaci řeším přednostně bezplatnou opravou — tedy přečištěním nebo dokončením práce. Pokud opravu není možné provést nebo by nedávala smysl, poskytnu přiměřenou slevu z ceny, případně vrátím odpovídající část zaplacené ceny.</p>
+        <p>Reklamace se nevztahuje na vady a skvrny, na které jsem vás předem upozornil jako na neodstranitelné (např. staré zažrané skvrny, poškození materiálu nebo opotřebení odpovídající stáří věci).</p>
+
+        <h4>7. Odstoupení od smlouvy</h4>
+        <p>Protože jde o služby poskytované u vás doma v domluveném termínu, můžete objednávku do zahájení práce kdykoliv zdarma zrušit podle bodu 5 výše. Po dokončení práce již od smlouvy odstoupit nelze — vaše práva z vadného plnění (reklamace podle bodu 6) tím nejsou dotčena.</p>
+
+        <h4>8. Mimosoudní řešení sporů</h4>
+        <p>Pokud by mezi námi vznikl spotřebitelský spor, který se nepodaří vyřešit dohodou, můžete se obrátit na subjekt mimosoudního řešení spotřebitelských sporů, kterým je <b>Česká obchodní inspekce</b>, Štěpánská 567/15, 120 00 Praha 2, web: <a href="https://www.coi.cz" target="_blank" rel="noopener">www.coi.cz</a>. Návrh na zahájení mimosoudního řešení sporu lze podat i prostřednictvím formuláře na webu ČOI.</p>
+
+        <h4>9. Závěrečná ustanovení</h4>
+        <p>Tyto obchodní podmínky platí pro služby objednané od 12. prosince 2026. Případná změna podmínek se nedotkne již domluvených zakázek. Vztahy neupravené těmito podmínkami se řídí občanským zákoníkem a zákonem o ochraně spotřebitele.</p>
+      </article>
+
+      <article class="legal-card" id="osobni-udaje" aria-labelledby="gdpr-title">
+        <h3 id="gdpr-title">Ochrana osobních údajů</h3>
+        <p>Správcem vašich osobních údajů je Milan Kocmánek – MKfresh Čištění, IČO 29598613, Nové sady 988/2, 602 00 Brno – Staré Brno, e-mail: <a href="mailto:mkfresh@seznam.cz">mkfresh@seznam.cz</a>, tel.: <a href="tel:+420792256515">+420 792 256 515</a>.</p>
+
+        <h4>Jaké údaje zpracovávám a proč</h4>
+        <p>Zpracovávám jen údaje, které mi sami poskytnete při poptávce nebo objednávce:</p>
+        <ul>
+          <li>jméno a příjmení,</li>
+          <li>adresu, kde má služba proběhnout,</li>
+          <li>telefon a e-mail pro domluvu termínu,</li>
+          <li>poznámku k zakázce a případně fotografii čištěné věci, kterou mi pošlete pro určení ceny.</li>
+        </ul>
+        <p>Tyto údaje používám výhradně pro vyřízení vaší poptávky a zakázky — domluvu termínu, určení ceny, provedení služby a případnou reklamaci. Právním důvodem je plnění smlouvy a jednání o ní, případně oprávněný zájem na vyřízení reklamace a plnění zákonných povinností (např. účetní doklady).</p>
+
+        <h4>Komu údaje předávám</h4>
+        <p>Vaše údaje nepředávám třetím osobám pro marketing ani je neprodávám. Předat je mohu jen tam, kde to vyžaduje zákon (např. finanční úřad) nebo kde je to nezbytné pro vyřízení zakázky.</p>
+
+        <h4>Jak dlouho údaje uchovávám</h4>
+        <p>Údaje z poptávky, ze které nevznikne zakázka, mažu po jejím vyřízení. Údaje k provedeným zakázkám uchovávám po dobu potřebnou pro případnou reklamaci a po dobu, kterou vyžadují právní předpisy pro účetní a daňové doklady. Fotografie zaslané pro určení ceny po vyřízení zakázky dále neuchovávám pro jiné účely.</p>
+
+        <h4>Vaše práva</h4>
+        <p>Máte právo:</p>
+        <ul>
+          <li>vědět, jaké vaše údaje zpracovávám, a získat k nim přístup,</li>
+          <li>na opravu nepřesných údajů,</li>
+          <li>na výmaz údajů, pokud již nejsou potřeba,</li>
+          <li>na omezení zpracování a přenositelnost údajů,</li>
+          <li>vznést námitku proti zpracování,</li>
+          <li>podat stížnost u Úřadu pro ochranu osobních údajů (<a href="https://www.uoou.cz" target="_blank" rel="noopener">www.uoou.cz</a>).</li>
+        </ul>
+        <p>Pro uplatnění práv mi stačí napsat na <a href="mailto:mkfresh@seznam.cz">mkfresh@seznam.cz</a> nebo zavolat na <a href="tel:+420792256515">+420 792 256 515</a>. Žádost vyřídím bez zbytečného odkladu, nejpozději do jednoho měsíce.</p>
+        <p style="margin-top:14px;font-size:13.5px">Tento web nepoužívá vlastní sledovací cookies pro marketing. Písma se načítají ze služby Google Fonts; při načtení stránky může dojít k přenosu technických údajů (např. IP adresy) poskytovateli této služby.</p>
+      </article>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap" style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between">
+    <div><b>MKfresh</b> · Milan Kocmánek · Nové sady 988/2, Brno – Staré Brno · IČO 29598613
+      <div class="footer-links">
+        <a href="#obchodni-podminky">Obchodní podmínky</a>
+        <a href="#osobni-udaje">Ochrana osobních údajů</a>
+        <a href="#cenik">Ceník</a>
+        <a href="#kontakt">Kontakt</a>
+      </div>
+    </div>
+    <div>Tel. <a href="tel:+420792256515">+420 792 256 515</a> · <a href="mailto:mkfresh@seznam.cz">mkfresh@seznam.cz</a></div>
+  </div>
+</footer>
+
+<div class="stickybar">
+  <a class="call" href="tel:+420792256515" aria-label="Zavolat Milanovi">📞 Zavolat</a>
+  <a class="sms" href="sms:+420792256515" aria-label="Poslat SMS">💬 SMS</a>
+  <a class="mail" href="mailto:mkfresh@seznam.cz?subject=Popt%C3%A1vka%20%C4%8Di%C5%A1t%C4%9Bn%C3%AD%20MKfresh" aria-label="Napsat e-mail">✉️ E-mail</a>
+</div>
+
+<script>
+document.getElementById('burger').addEventListener('click',function(){document.getElementById('mainNav').classList.toggle('open')});
+document.querySelectorAll('#mainNav a').forEach(function(a){a.addEventListener('click',function(){document.getElementById('mainNav').classList.remove('open')})});
+document.querySelectorAll('.tab[data-tab]').forEach(function(tab){
+  tab.addEventListener('click',function(){
+    document.querySelectorAll('.tab[data-tab]').forEach(function(t){t.classList.remove('active')});
+    document.querySelectorAll('.price-panel').forEach(function(p){p.classList.remove('active')});
+    tab.classList.add('active');
+    document.getElementById('panel-'+tab.dataset.tab).classList.add('active');
+  });
+});
+document.querySelectorAll('.calc-tab').forEach(function(tab){
+  tab.addEventListener('click',function(){
+    document.querySelectorAll('.calc-tab').forEach(function(x){x.classList.remove('active');x.setAttribute('aria-selected','false')});
+    document.querySelectorAll('.calc-panel').forEach(function(pn){pn.classList.remove('active')});
+    tab.classList.add('active'); tab.setAttribute('aria-selected','true');
+    var panel=document.querySelector('.calc-panel[data-cpanel="'+tab.dataset.ctab+'"]');
+    if(panel) panel.classList.add('active');
+  });
+});
+function fmt(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' Kč'}
+var calcCurrentTotal=0;
+function getCalcField(id){var el=document.getElementById(id);return el?el.value.trim():''}
+function updateCalc(){
+  var total=0, lines=[], mailLines=[];
+  document.querySelectorAll('.calc-row').forEach(function(row){
+    var qty=parseInt(row.querySelector('.calc-qty').textContent,10)||0;
+    var price=parseInt(row.dataset.price,10);
+    row.classList.toggle('selected', qty>0);
+    if(qty>0){ total+=qty*price; lines.push('<li>'+qty+'× '+row.dataset.name+' — '+fmt(qty*price)+'</li>'); mailLines.push(qty+'x '+row.dataset.name+' - '+fmt(qty*price)); }
+  });
+  calcCurrentTotal=total;
+  var payable=total>0?Math.max(total,1000):0;
+  document.getElementById('calcTotal').textContent=fmt(payable);
+  document.getElementById('calcEmpty').style.display=total>0?'none':'block';
+  var ul=document.getElementById('calcLines'); ul.style.display=total>0?'block':'none'; ul.innerHTML=lines.join('');
+  document.getElementById('calcNote').textContent= total===0 ? 'Orientační cena „od“. Většinou ji řeknu přesně podle fotky, kterou mi pošlete — když to podle fotky nejde, řeknu ji hned na místě, jakmile uvidím stav toho, co se má čistit.' : (total<1000 ? 'Naklikali jste za '+fmt(total)+' — u výjezdu platí minimální cena 1 000 Kč, takže celkem počítejte 1 000 Kč. Cenu většinou řeknu přesně podle fotky, jinak hned na místě po prohlídce.' : 'Orientační cena „od“ za vybrané položky. Většinou ji řeknu přesně podle fotky, kterou mi pošlete — když to podle fotky nejde, řeknu ji hned na místě po prohlídce.');
+  if(total>0){var err=document.getElementById('calcError'); if(err) err.classList.remove('show');}
+  var name=getCalcField('calcName');
+  var address=getCalcField('calcAddress');
+  var phone=getCalcField('calcPhone');
+  var note=getCalcField('calcNoteField');
+  var bodyLines=[];
+  bodyLines.push('Dobrý den, z kalkulačky na webu MKfresh mám zájem o:');
+  mailLines.forEach(function(l){bodyLines.push(l);});
+  bodyLines.push('Celkem orientačně: '+fmt(payable));
+  bodyLines.push('');
+  bodyLines.push('Jméno: '+name);
+  bodyLines.push('Adresa: '+address);
+  bodyLines.push('Telefon: '+phone);
+  if(note){ bodyLines.push('Poznámka: '+note); }
+  var body=bodyLines.join('\r\n');
+  document.getElementById('calcMail').href='mailto:mkfresh@seznam.cz?subject='+encodeURIComponent('Poptávka z kalkulačky MKfresh')+'&body='+encodeURIComponent(body);
+}
+document.querySelectorAll('.calc-row').forEach(function(row){
+  var qtyEl=row.querySelector('.calc-qty');
+  row.querySelectorAll('button').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var q=parseInt(qtyEl.textContent,10)||0;
+      q = btn.dataset.action==='inc' ? Math.min(q+1,20) : Math.max(q-1,0);
+      qtyEl.textContent=q; updateCalc();
+    });
+  });
+});
+['calcName','calcAddress','calcPhone','calcNoteField'].forEach(function(id){
+  var el=document.getElementById(id);
+  if(el){ el.addEventListener('input',updateCalc); el.addEventListener('change',updateCalc); }
+});
+document.getElementById('calcMail').addEventListener('click',function(e){
+  updateCalc();
+  if(calcCurrentTotal<=0){
+    e.preventDefault();
+    var err=document.getElementById('calcError');
+    if(err){ err.classList.add('show'); err.scrollIntoView({behavior:'smooth',block:'center'}); }
+    var items=document.getElementById('calcItems');
+    if(items){ /* keep focus context on calculator */ }
+    return false;
+  }
+});
+document.getElementById('calcReset').addEventListener('click',function(){
+  document.querySelectorAll('.calc-qty').forEach(function(e){e.textContent='0'});
+  ['calcName','calcAddress','calcPhone','calcNoteField'].forEach(function(id){var el=document.getElementById(id); if(el) el.value='';});
+  var err=document.getElementById('calcError'); if(err) err.classList.remove('show');
+  updateCalc();
+});
+updateCalc();
+document.querySelectorAll('.gal-filter').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.gal-filter').forEach(function(b){b.classList.remove('active')});
+    btn.classList.add('active');
+    var f=btn.dataset.filter;
+    document.querySelectorAll('.gal-card').forEach(function(card){
+      card.classList.toggle('hidden', f!=='vse' && card.dataset.cat!==f);
+    });
+  });
+});
+</script>
+</body>
+</html>
