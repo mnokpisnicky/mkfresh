@@ -2448,7 +2448,7 @@
         }
         closeAuth(); refreshAll(); returnToCartAfterAuth();
         var msg = DEMO ? "Účet vytvořen (ukázkový režim)." : "Účet vytvořen. Pokud přijde potvrzovací e-mail, klikněte prosím na odkaz v něm.";
-        msg += "\n\nJako nový zákazník máte u nás uvítací kredit " + fmt(WELCOME_CZK) + " – použijete ho hned u první objednávky. Kredit jde použít jen na čištění tepovačem a z jeho ceny zaplatíte vždycky aspoň 1 000 Kč. Když nás doporučíte známému a napíšete recenzi na Firmy.cz, dostanete dalších 200 Kč a k tomu parní dezinfekci sedačky zdarma na další objednávku.";
+        msg += "\n\nJako nový zákazník máte u nás uvítací kredit " + fmt(WELCOME_CZK) + " – použijete ho hned u první objednávky. Kredit jde použít jen na čištění tepovačem a z ceny čištění zaplatíte vždycky aspoň 1 000 Kč. Když nás doporučíte známému a napíšete recenzi na Firmy.cz, dostanete dalších 200 Kč a k tomu parní dezinfekci sedačky zdarma na další objednávku.";
         if (ref.status === "linked") msg += "\n\nDoporučení je zapsané" + (ref.referrer_name ? " (doporučil vás " + ref.referrer_name + ")" : "") + " – po vašem prvním čištění a jeho recenzi na Firmy.cz dostanete odměnu oba.";
         if (ref.status === "unknown") msg += "\n\nPozor: kód doporučení „" + refCode + "“ jsme nenašli, takže se doporučení nezapsalo. Zkontrolujte ho prosím u toho, kdo vám ho dal.";
         alert(msg);
