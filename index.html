@@ -422,7 +422,7 @@ table.ledger td.minus{color:#C0392B;font-weight:800}
       <div class="hero-ctas">
         <a class="btn btn-amber btn-call-big" href="tel:+420792256515">📞 Zavolat: 792 256 515</a>
         <a class="btn btn-ghost-w" href="sms:+420792256515">💬 Poslat SMS</a>
-        <a class="btn btn-ghost-w" href="mailto:mkfresh@seznam.cz?subject=Popt%C3%A1vka%20%C4%8Di%C5%A1t%C4%9Bn%C3%AD%20MKfresh">✉️ Napsat e-mail</a>
+        <a class="btn btn-ghost-w" href="mailto:mkfresh.brno@gmail.com?subject=Popt%C3%A1vka%20%C4%8Di%C5%A1t%C4%9Bn%C3%AD%20MKfresh">✉️ Napsat e-mail</a>
         <a class="btn btn-ghost-w cenik-open" href="#cenik">Zobrazit ceník ↓</a>
       </div>
       <p style="margin:0 0 14px;font-size:14.5px;color:rgba(255,255,255,.65)">Nezávazná kalkulace zdarma — stačí zavolat nebo poslat fotku sedačky.</p>
@@ -468,7 +468,7 @@ table.ledger td.minus{color:#C0392B;font-weight:800}
       <div class="cta-trio">
         <a class="btn btn-call-strong" href="tel:+420792256515">📞 Zavolat Milanovi: 792 256 515</a>
         <a class="btn btn-dark" href="sms:+420792256515">💬 Poslat SMS</a>
-        <a class="btn btn-outline" href="mailto:mkfresh@seznam.cz?subject=Popt%C3%A1vka%20%C4%8Di%C5%A1t%C4%9Bn%C3%AD%20MKfresh">✉️ Napsat e-mail</a>
+        <a class="btn btn-outline" href="mailto:mkfresh.brno@gmail.com?subject=Popt%C3%A1vka%20%C4%8Di%C5%A1t%C4%9Bn%C3%AD%20MKfresh">✉️ Napsat e-mail</a>
       </div>
     </div>
   </div>
@@ -637,7 +637,7 @@ table.ledger td.minus{color:#C0392B;font-weight:800}
   <div class="wrap">
     <p class="kicker">Dárkové poukazy</p>
     <h2>Darujte čistý domov</h2>
-    <p class="sub">Poukaz koupíte kartou během chvíle – i bez registrace, je to dárek. Po zaplacení vám ukážeme jedinečný kód poukazu a pošleme ho i e-mailem. Obdarovaný kód zadá při objednávce a hodnota poukazu se mu odečte z doplatku. Poukaz je univerzální – platí na všechny naše služby i na dopravu mimo Brno. Platnost všech poukazů je 12 měsíců. Na nákup poukazu nejde použít kredit – platí se vždy plná cena kartou předem.</p>
+    <p class="sub">Poukaz koupíte kartou během chvíle – i bez registrace, je to dárek. Po zaplacení vám ukážeme jedinečný kód poukazu a pošleme ho i e-mailem. Obdarovaný kód zadá při objednávce a hodnota poukazu se mu odečte z doplatku. Poukaz je univerzální – platí na všechny naše služby i na dopravu mimo Brno. Platnost všech poukazů je 12 měsíců. Nevyužitou část poukazu vám necháme na stejném kódu na další čištění – platí do konce platnosti poukazu (12 měsíců). Na nákup poukazu nejde použít kredit – platí se vždy plná cena kartou předem.</p>
     <div class="voucher-grid">
       <button type="button" class="voucher-card" data-voucher-value="500"><b>Poukaz 500 Kč</b><span>na cokoli z nabídky · zbytek ceny zakázky se doplatí (minimální výjezd je 1 000 Kč)</span><strong>500 Kč</strong></button>
       <button type="button" class="voucher-card" data-voucher-value="1000"><b>Poukaz 1 000 Kč</b><span>na cokoli z nabídky</span><strong>1 000 Kč</strong></button>
@@ -862,6 +862,12 @@ table.ledger td.minus{color:#C0392B;font-weight:800}
       <p id="invSummary" style="margin:10px 0;font-weight:600"></p>
       <button type="button" class="btn btn-dark" id="invExportBtn">Stáhnout zobrazené faktury jako CSV</button>
     </div>
+
+    <div class="admin-block">
+      <h3>7) Dárkové poukazy – zůstatky na kódech</h3>
+      <p>Prodané poukazy a kolik na nich zákazníkům zbývá. Poukaz se čerpá po částech – nevyužitý zbytek zůstává na stejném kódu až do konce platnosti (12 měsíců), stav „vyčerpaný" má až při zůstatku 0 Kč. Při zrušení objednávky se její čerpání poukazu vrátí zpět.</p>
+      <ul class="simple-list" id="adminVouchers" style="margin-bottom:0"></ul>
+    </div>
   </div>
 </section>
 
@@ -968,7 +974,7 @@ table.ledger td.minus{color:#C0392B;font-weight:800}
       <div class="contact-card">
         <h3>MKfresh Čištění — Milan Kocmánek</h3>
         <div class="crow"><span>Telefon</span><a href="tel:+420792256515">+420 792 256 515</a></div>
-        <div class="crow"><span>E-mail</span><a href="mailto:mkfresh@seznam.cz">mkfresh@seznam.cz</a></div>
+        <div class="crow"><span>E-mail</span><a href="mailto:mkfresh.brno@gmail.com">mkfresh.brno@gmail.com</a></div>
         <div class="crow"><span>Sídlo</span><b>Nové sady 988/2, Brno – Staré Brno</b></div>
         <div class="crow"><span>Oblast</span><b>Brno a okolí</b></div>
         <div class="crow"><span>IČO</span><b>29598613</b></div>
@@ -979,8 +985,8 @@ table.ledger td.minus{color:#C0392B;font-weight:800}
         <p style="color:rgba(255,255,255,.75);margin:0 0 20px">Pošlete fotku sedačky, matrace nebo koberce a napište, odkud jste. Ozvu se s cenou — většinou ji řeknu přesně už podle fotky — a s nejbližším volným termínem.</p>
         <a class="btn btn-amber" href="tel:+420792256515" style="width:100%;margin-bottom:10px">📞 Zavolat: 792 256 515</a>
         <a class="btn btn-ghost-w" href="sms:+420792256515" style="width:100%;margin-bottom:10px">💬 Poslat SMS</a>
-        <a class="btn btn-ghost-w" href="mailto:mkfresh@seznam.cz?subject=Popt%C3%A1vka%20%C4%8Di%C5%A1t%C4%9Bn%C3%AD%20MKfresh" style="width:100%;margin-bottom:10px">✉️ Napsat e-mail</a>
-        <a class="btn btn-ghost-w" href="mailto:mkfresh@seznam.cz?subject=Popt%C3%A1vka%20%C4%8Di%C5%A1t%C4%9Bn%C3%AD%20%E2%80%93%20pos%C3%ADl%C3%A1m%20fotku" style="width:100%">✉️ Poslat fotku e-mailem</a>
+        <a class="btn btn-ghost-w" href="mailto:mkfresh.brno@gmail.com?subject=Popt%C3%A1vka%20%C4%8Di%C5%A1t%C4%9Bn%C3%AD%20MKfresh" style="width:100%;margin-bottom:10px">✉️ Napsat e-mail</a>
+        <a class="btn btn-ghost-w" href="mailto:mkfresh.brno@gmail.com?subject=Popt%C3%A1vka%20%C4%8Di%C5%A1t%C4%9Bn%C3%AD%20%E2%80%93%20pos%C3%ADl%C3%A1m%20fotku" style="width:100%">✉️ Poslat fotku e-mailem</a>
         <p style="font-size:13.5px;color:rgba(255,255,255,.55);margin:14px 0 0">Minimální cena výjezdu je 1 000 Kč. Po Brně je doprava zdarma, mimo Brno 10 Kč/km.</p>
       </div>
     </div>
@@ -1000,7 +1006,7 @@ table.ledger td.minus{color:#C0392B;font-weight:800}
           Milan Kocmánek – MKfresh Čištění<br>
           Nové sady 988/2, 602 00 Brno – Staré Brno<br>
           IČO: 29598613<br>
-          Tel.: <a href="tel:+420792256515">+420 792 256 515</a> · E-mail: <a href="mailto:mkfresh@seznam.cz">mkfresh@seznam.cz</a><br>
+          Tel.: <a href="tel:+420792256515">+420 792 256 515</a> · E-mail: <a href="mailto:mkfresh.brno@gmail.com">mkfresh.brno@gmail.com</a><br>
           Web: mkfresh.cz</p>
         </div>
 
@@ -1027,6 +1033,7 @@ table.ledger td.minus{color:#C0392B;font-weight:800}
 
         <h4>3. Platba</h4>
         <p>Jak zaplatíte, je na vás — při objednávce si vyberete. Buď zaplatíte předem kartou, a termín z kalendáře máte jistý, nebo zaplatíte až po dokončení práce, hotově, případně převodem na účet podle předchozí dohody. Po zaplacení vám na vyžádání vystavím doklad.</p>
+        <p>Část ceny můžete uhradit dárkovým poukazem – kód zadáte při objednávce a jeho hodnota se odečte z ceny po případném uplatnění kreditu. Poukaz je univerzální, platí na všechny služby i dopravu mimo Brno a jeho platnost je 12 měsíců od vydání. Nevyužitou část poukazu vám necháme na stejném kódu na další čištění – platí do konce platnosti poukazu (12 měsíců). Poukaz nelze směnit za hotovost a na jeho nákup nelze použít kredit.</p>
         <p>Případné další příplatky se řeší vždy až na místě — jen když jsou opravdu nutné a práce zabere víc času, než se čekalo — a vždy jen s vaším souhlasem. Bez vašeho souhlasu vám žádný příplatek účtovat nebudu.</p>
 
         <h4>4. Průběh služby u vás doma</h4>
@@ -1053,7 +1060,7 @@ table.ledger td.minus{color:#C0392B;font-weight:800}
 
       <article class="legal-card" id="osobni-udaje" aria-labelledby="gdpr-title">
         <h3 id="gdpr-title">Ochrana osobních údajů</h3>
-        <p>Správcem vašich osobních údajů je Milan Kocmánek – MKfresh Čištění, IČO 29598613, Nové sady 988/2, 602 00 Brno – Staré Brno, e-mail: <a href="mailto:mkfresh@seznam.cz">mkfresh@seznam.cz</a>, tel.: <a href="tel:+420792256515">+420 792 256 515</a>.</p>
+        <p>Správcem vašich osobních údajů je Milan Kocmánek – MKfresh Čištění, IČO 29598613, Nové sady 988/2, 602 00 Brno – Staré Brno, e-mail: <a href="mailto:mkfresh.brno@gmail.com">mkfresh.brno@gmail.com</a>, tel.: <a href="tel:+420792256515">+420 792 256 515</a>.</p>
 
         <h4>Jaké údaje zpracovávám a proč</h4>
         <p>Zpracovávám jen údaje, které mi sami poskytnete při poptávce nebo objednávce:</p>
@@ -1081,7 +1088,7 @@ table.ledger td.minus{color:#C0392B;font-weight:800}
           <li>vznést námitku proti zpracování,</li>
           <li>podat stížnost u Úřadu pro ochranu osobních údajů (<a href="https://www.uoou.cz" target="_blank" rel="noopener">www.uoou.cz</a>).</li>
         </ul>
-        <p>Pro uplatnění práv mi stačí napsat na <a href="mailto:mkfresh@seznam.cz">mkfresh@seznam.cz</a> nebo zavolat na <a href="tel:+420792256515">+420 792 256 515</a>. Žádost vyřídím bez zbytečného odkladu, nejpozději do jednoho měsíce.</p>
+        <p>Pro uplatnění práv mi stačí napsat na <a href="mailto:mkfresh.brno@gmail.com">mkfresh.brno@gmail.com</a> nebo zavolat na <a href="tel:+420792256515">+420 792 256 515</a>. Žádost vyřídím bez zbytečného odkladu, nejpozději do jednoho měsíce.</p>
         <p style="margin-top:14px;font-size:13.5px">Tento web nepoužívá vlastní sledovací cookies pro marketing. Písma se načítají ze služby Google Fonts; při načtení stránky může dojít k přenosu technických údajů (např. IP adresy) poskytovateli této služby.</p>
       </article>
     </div>
@@ -1099,14 +1106,14 @@ table.ledger td.minus{color:#C0392B;font-weight:800}
         <a href="#kontakt">Kontakt</a>
       </div>
     </div>
-    <div>Tel. <a href="tel:+420792256515">+420 792 256 515</a> · <a href="mailto:mkfresh@seznam.cz">mkfresh@seznam.cz</a></div>
+    <div>Tel. <a href="tel:+420792256515">+420 792 256 515</a> · <a href="mailto:mkfresh.brno@gmail.com">mkfresh.brno@gmail.com</a></div>
   </div>
 </footer>
 
 <div class="stickybar">
   <a class="call" href="tel:+420792256515" aria-label="Zavolat Milanovi">📞 Zavolat</a>
   <a class="sms" href="sms:+420792256515" aria-label="Poslat SMS">💬 SMS</a>
-  <a class="mail" href="mailto:mkfresh@seznam.cz?subject=Popt%C3%A1vka%20%C4%8Di%C5%A1t%C4%9Bn%C3%AD%20MKfresh" aria-label="Napsat e-mail">✉️ E-mail</a>
+  <a class="mail" href="mailto:mkfresh.brno@gmail.com?subject=Popt%C3%A1vka%20%C4%8Di%C5%A1t%C4%9Bn%C3%AD%20MKfresh" aria-label="Napsat e-mail">✉️ E-mail</a>
 </div>
 
 <!-- CENÍK JAKO MODÁL (z menu „Ceník") -->

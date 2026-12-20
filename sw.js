@@ -4,7 +4,7 @@
 // uloženou stránku. Cizí zdroje (Supabase API, mapové dlaždice
 // OpenStreetMap, fonty) se NEcachují – data zakázek a polohy musí
 // být vždy čerstvá a nikdy nezůstávají v zařízení uložená přes SW.
-var CACHE = "mkfresh-pwa-v1";
+var CACHE = "mkfresh-pwa-v2"; // v2 (20. 12. 2026): zůstatkové poukazy (schema-14) + nový kontaktní e-mail
 var STATIC_FILES = [
   "./",
   "./index.html",

@@ -230,6 +230,7 @@
   // Hodnota parní dezinfekce zdarma dle ceníku – konstanta v config.js.
   var STEAM_FREE_CZK = (typeof STEAM_FREE_VALUE_CZK !== "undefined") ? STEAM_FREE_VALUE_CZK : 400;
   var ORDER_STATUS_LABELS = { ceka_na_platbu: "Čeká na platbu", zaplaceno: "Zaplaceno", po_praci: "Platba po dokončení práce", zapsano_milanem: "Zapsáno ručně", zruseno: "Zrušeno" };
+  var VOUCHER_STATUS_LABELS = { vydany: "vydaný", uplatneny: "vyčerpaný", prosly: "prošlý", zruseny: "zrušený" };
   // ---------- Volba způsobu platby (Milan 20. 12. 2026) ----------
   // Zákazník si v košíku sám vybere: 'predem' = platba předem kartou
   // (Stripe Checkout, termín má jistý; payment_status ceka_na_platbu →
@@ -511,6 +512,20 @@
   // Migrace ukázkových dat na schéma 12 (20. 12. 2026): role účtů,
   // ukázkový zaměstnanec, přiřazení/sledovací token/stav práce u
   // objednávek, tabulky pingů a fotek. Běží jen jednou (db.schemaV).
+  // Migrace ukázkových dat na schéma 14 (20. 12. 2026): zůstatková
+  // hodnota poukazů – dosavadním poukazům se doplní remaining_czk /
+  // redeemed_czk podle stavu a prázdný seznam čerpání (redemptions).
+  function demoMigrate14(db) {
+    if (!db || db.schemaV >= 14) return db;
+    db = demoMigrate12(db);
+    (db.vouchers || []).forEach(function (v) {
+      if (v.remaining_czk == null) v.remaining_czk = v.status === "uplatneny" ? 0 : v.value_czk;
+      if (v.redeemed_czk == null) v.redeemed_czk = v.value_czk - v.remaining_czk;
+      if (!Array.isArray(v.redemptions)) v.redemptions = [];
+    });
+    db.schemaV = 14;
+    return db;
+  }
   function demoMigrate12(db) {
     if (!db || db.schemaV >= 12) return db;
     db.users = db.users || [];
@@ -556,7 +571,7 @@
     return db;
   }
   function demoLoad() {
-    try { var raw = localStorage.getItem(LS_KEY); if (raw) { var parsed = JSON.parse(raw); var needMig = !(parsed.schemaV >= 12); parsed = demoMigrate12(parsed); if (needMig) localStorage.setItem(LS_KEY, JSON.stringify(parsed)); return parsed; } } catch (e) {}
+    try { var raw = localStorage.getItem(LS_KEY); if (raw) { var parsed = JSON.parse(raw); var needMig = !(parsed.schemaV >= 14); parsed = demoMigrate14(parsed); if (needMig) localStorage.setItem(LS_KEY, JSON.stringify(parsed)); return parsed; } } catch (e) {}
     var seed = {
       users: [
         { id: "demo-milan", email: "milan@mkfresh.cz", pass: "admin", full_name: "Milan Kocmánek", phone: "+420 792 256 515", is_admin: true, referral_code: "MKF-MILAN1", address_street: "Nové sady 988/2", address_city: "Brno", address_zip: "602 00" },
@@ -615,7 +630,7 @@
       blocked: [],
       session: null
     };
-    seed = demoMigrate12(seed);
+    seed = demoMigrate14(seed);
     localStorage.setItem(LS_KEY, JSON.stringify(seed));
     return seed;
   }
@@ -829,7 +844,7 @@
       }
       if (o.voucher_code) {
         var v = (db.vouchers || []).filter(function (x) { return x.code === o.voucher_code; })[0];
-        if (v && v.status === "uplatneny" && v.redeemed_order_id === o.id) { v.status = "vydany"; v.redeemed_order_id = null; v.redeemed_at = null; }
+        if (v) releaseVoucherDraw(db, v, o);
       }
       db.bookings.forEach(function (b) { if (b.order_id === o.id) b.status = "zrusena"; });
       o.payment_status = "zruseno";
@@ -962,6 +977,7 @@
       var v = {
         id: uid("voucher"), code: genVoucherCode(db.vouchers.map(function (x) { return x.code; })),
         value_czk: data.value_czk,
+        remaining_czk: data.value_czk, redeemed_czk: 0, redemptions: [],
         buyer_email: data.buyer_email, buyer_name: data.buyer_name || null,
         status: "vydany", issued_at: new Date().toISOString(),
         expires_at: addMonths(new Date(), VOUCHER_VALID_MONTHS).toISOString(),
@@ -975,14 +991,31 @@
       var v = (db.vouchers || []).filter(function (x) { return x.code === String(code || "").trim().toUpperCase(); })[0];
       return Promise.resolve(v || null);
     },
-    redeemVoucher: function (code, orderId) {
+    // Částečné čerpání poukazu (zůstatkový model, schema-14):
+    // odečte se jen částka objednávky (amount), zbytek zůstává na
+    // stejném kódu na další objednávky až do konce platnosti.
+    // Stav 'uplatneny' dostane poukaz až při zůstatku 0. Čerpání se
+    // zapíše do v.redemptions – zrušení objednávky podle něj vrátí
+    // přesně tu část zpět (adminCancelOrder).
+    redeemVoucher: function (code, orderId, amount) {
       var db = demoLoad();
       var v = (db.vouchers || []).filter(function (x) { return x.code === code; })[0];
       if (!v || v.status !== "vydany" || voucherExpired(v)) return Promise.reject(new Error("Poukaz už není platný."));
-      v.status = "uplatneny"; v.redeemed_order_id = orderId; v.redeemed_at = new Date().toISOString();
+      var rem = voucherRemaining(v);
+      if (rem <= 0) return Promise.reject(new Error("Poukaz už je celý vyčerpaný."));
+      var draw = Math.min(amount != null ? amount : rem, rem);
+      if (!(draw > 0)) return Promise.reject(new Error("Z poukazu se v této objednávce nic neuplatnilo."));
+      var nowIso = new Date().toISOString();
+      v.remaining_czk = rem - draw;
+      v.redeemed_czk = voucherDrawn(v) + draw;
+      v.redemptions = v.redemptions || [];
+      v.redemptions.push({ order_id: orderId, amount_czk: draw, created_at: nowIso, released_at: null });
+      v.redeemed_order_id = orderId; v.redeemed_at = nowIso;
+      v.status = v.remaining_czk <= 0 ? "uplatneny" : "vydany";
       demoSave(db);
       return Promise.resolve(v);
     },
+    adminVouchers: function () { var db = demoLoad(); return Promise.resolve((db.vouchers || []).slice().reverse()); },
     // Rozdávací poukaz 200 Kč (ukázkový režim): tištěná dávka se
     // naseeduje z GIVEAWAY_BATCH_CODES (stejné kódy jako na PDF
     // a v schema-7.sql). Uplatnění = připsání kreditu 200 Kč
@@ -1273,12 +1306,22 @@
       return sb.rpc("voucher_check", { p_code: String(code || "").trim().toUpperCase() }).then(function (r) {
         if (r.error) throw r.error;
         var row = (r.data || [])[0];
-        return row ? { code: row.code, value_czk: row.value_czk, status: row.status, expires_at: row.expires_at } : null;
+        return row ? { code: row.code, value_czk: row.value_czk, remaining_czk: row.remaining_czk, redeemed_czk: Math.max(0, (row.value_czk || 0) - (row.remaining_czk != null ? row.remaining_czk : row.value_czk)), status: row.status, expires_at: row.expires_at } : null;
       });
     },
-    redeemVoucher: function () {
-      return Promise.reject(new Error("Uplatnění poukazu v ostrém režimu provádí serverová funkce při vzniku objednávky (fáze 2)."));
+    // Částečné čerpání poukazu (zůstatkový model, schema-14):
+    // databázová funkce voucher_redeem atomicky odečte jen částku
+    // objednávky a zbytek nechá na stejném kódu. U předem placených
+    // objednávek čerpání místo webu provede Stripe webhook (volání
+    // odsud je pak idempotentní – funkce druhé čerpání ke stejné
+    // objednávce nepřidá).
+    redeemVoucher: function (code, orderId, amount) {
+      return sb.rpc("voucher_redeem", { p_code: String(code || "").trim().toUpperCase(), p_amount: amount || 0, p_order_id: orderId }).then(function (r) {
+        if (r.error) throw new Error(r.error.message || "Poukaz se nepodařilo uplatnit.");
+        return (r.data || [])[0] || null;
+      });
     },
+    adminVouchers: function () { return sb.from("vouchers").select("*").order("issued_at", { ascending: false }).then(function (r) { return r.data || []; }); },
     // Rozdávací poukaz 200 Kč (ostrý režim): tabulka giveaway_vouchers
     // nemá žádné veřejné politiky – uplatnění běží přes funkci
     // giveaway_redeem (schema-7.sql, security definer), která sama
@@ -1416,13 +1459,11 @@
     },
     // Zrušit objednávku (audit A4, jen admin): uplatněný kredit se
     // vrátí kladným pohybem 'oprava' (jen když byl skutečně odečtený
-    // – u nezaplacené „po práci" odečtený nebyl), rezervace se zruší
-    // a objednávka se označí 'zruseno'. POZOR – uvolnění dárkového
-    // poukazu zpět do 'vydany': tabulka vouchers nemá pro prohlížeč
-    // žádné RLS politiky (zápis jen service role), takže update níž
-    // se z webu tiše neprovede – v ostrém režimu ho musí dokončit
-    // serverová část (INTEGRAČNÍ BOD fáze 2, viz brief). Refund
-    // předem zaplacené částky přes Stripe řeší taky serverová část.
+    // – u nezaplacené „po práci" odečtený nebyl), čerpání dárkového
+    // poukazu se uvolní zpět na kód přes funkci voucher_release
+    // (schema-14; i částečné čerpání), rezervace se zruší a
+    // objednávka se označí 'zruseno'. Refund předem zaplacené částky
+    // přes Stripe řeší serverová část.
     adminCancelOrder: function (orderId) {
       return sb.from("orders").select("*").eq("id", orderId).single().then(function (r) {
         if (r.error) throw r.error;
@@ -1440,8 +1481,13 @@
           });
         }
         return chain.then(function () {
+          // Uvolnění čerpání poukazu (i částečného) řeší databázová
+          // funkce voucher_release (schema-14) – vrátí poukazu přesně
+          // částky, které si tahle objednávka vzala. Tabulka vouchers
+          // nemá pro prohlížeč zápisové RLS politiky, přímý update by
+          // se tiše neprovedl.
           var v = o.voucher_code
-            ? sb.from("vouchers").update({ status: "vydany", redeemed_order_id: null, redeemed_at: null }).eq("code", o.voucher_code).eq("redeemed_order_id", o.id).then(function () { return null; })
+            ? sb.rpc("voucher_release", { p_order_id: o.id }).then(function () { return null; }, function () { return null; })
             : Promise.resolve(null);
           return v;
         }).then(function () {
@@ -1649,6 +1695,47 @@
   var appliedVoucher = null;
   var selectedVoucherValue = 1500;
   function voucherExpired(v) { return !!(v && v.expires_at && new Date(v.expires_at).getTime() < Date.now()); }
+  // Zůstatková hodnota poukazu (Milan 20. 12. 2026, schema-14):
+  // poukaz se smí čerpat po částech – nevyužitý zbytek zůstává na
+  // stejném kódu až do konce platnosti. Starší záznamy bez sloupce
+  // remaining_czk se berou podle stavu: 'uplatneny' = 0, jinak plná
+  // hodnota.
+  function voucherRemaining(v) {
+    if (!v) return 0;
+    if (v.remaining_czk != null) return Math.max(0, v.remaining_czk);
+    return v.status === "uplatneny" ? 0 : (v.value_czk || 0);
+  }
+  function voucherDrawn(v) {
+    if (!v) return 0;
+    if (v.redeemed_czk != null) return Math.max(0, v.redeemed_czk);
+    return Math.max(0, (v.value_czk || 0) - voucherRemaining(v));
+  }
+  // Uvolnění čerpání poukazu při zrušení objednávky (ukázkový
+  // režim): poukazu se vrátí přesně částky, které si zrušená
+  // objednávka vzala – i když čerpala jen část poukazu. Odkaz na
+  // poslední použití (redeemed_order_id) se přepočítá ze zbývajících
+  // neuvolněných čerpání. V ostrém režimu totéž dělá databázová
+  // funkce voucher_release (schema-14).
+  function releaseVoucherDraw(db, v, o) {
+    var nowIso = new Date().toISOString();
+    var released = 0;
+    (v.redemptions || []).forEach(function (r) {
+      if (r.order_id === o.id && !r.released_at) { r.released_at = nowIso; released += r.amount_czk; }
+    });
+    if (released <= 0) {
+      // Starší záznam bez seznamu čerpání: uvolní se částka
+      // z objednávky, pokud je poukaz svázaný právě s ní.
+      if (v.redeemed_order_id === o.id && o.voucher_czk > 0) released = Math.min(o.voucher_czk, voucherDrawn(v));
+      else return;
+    }
+    v.remaining_czk = voucherRemaining(v) + released;
+    v.redeemed_czk = Math.max(0, voucherDrawn(v) - released);
+    if (v.status === "uplatneny" && v.remaining_czk > 0) v.status = "vydany";
+    var last = null;
+    (v.redemptions || []).forEach(function (r) { if (!r.released_at) last = r; });
+    v.redeemed_order_id = last ? last.order_id : null;
+    v.redeemed_at = last ? last.created_at : null;
+  }
   function genVoucherCode(existing) {
     var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", code = "", tries = 0, i;
     do {
@@ -1706,9 +1793,11 @@
     // zaplacená částka. Počítá se až PO kreditu (kredit podle pravidel
     // ze způsobilých služeb) a kryje zbytek doplatku – pro poukaz
     // neplatí strop 50 % ani podlaha čištění, jen součet nikdy
-    // neklesne pod 0 Kč.
+    // neklesne pod 0 Kč. Poukaz má ZŮSTATEK (schema-14): čerpá se jen
+    // tolik, kolik objednávka potřebuje, a nevyužitý zbytek zůstává
+    // na stejném kódu na další objednávky.
     var voucherCzk = 0;
-    if (appliedVoucher && total > 0) voucherCzk = Math.min(appliedVoucher.value_czk, total - credit);
+    if (appliedVoucher && total > 0) voucherCzk = Math.min(voucherRemaining(appliedVoucher), total - credit);
     return { items: items, raw: raw, total: total, eligible: eligible, eligibleOverMin: eligibleOverMin, creditMax: creditMax, floorCapped: floorCapped, credit: credit, voucher: appliedVoucher, voucherCzk: voucherCzk, due: total - credit - voucherCzk };
   }
 
@@ -1871,6 +1960,7 @@
         "<div class=\"cartm-line\"><span>Celkem za čištění</span><span>" + fmt(t.total) + "</span></div>" +
         creditBreakdownHtml(t, "modal") +
         (t.voucherCzk > 0 ? "<div class=\"cartm-line\"><span>Dárkový poukaz " + esc(t.voucher.code) + "</span><span>− " + fmt(t.voucherCzk) + "</span></div>" : "") +
+        (t.voucherCzk > 0 && voucherRemaining(t.voucher) - t.voucherCzk > 0 ? "<p class=\"cartm-empty\" style=\"margin-top:8px\">Z poukazu vám na kódu zbývá " + fmt(voucherRemaining(t.voucher) - t.voucherCzk) + " na další čištění.</p>" : "") +
         "<div class=\"cartm-line total\"><span>" + dueLabel() + "</span><span>" + fmt(t.due) + "</span></div>" +
         (!state.user && t.total > 0 ? "<p class=\"cartm-empty\" style=\"margin-top:8px\">Kredit z doporučení se odečte po přihlášení.</p>" : "") +
         (state.user && creditScopeNote(t) ? "<p class=\"cartm-empty\" style=\"margin-top:8px\">" + creditScopeNote(t) + "</p>" : "");
@@ -1940,6 +2030,7 @@
         "<div class=\"cart-rowline\"><span>Celkem za čištění</span><b>" + fmt(t.total) + "</b></div>" +
         creditBreakdownHtml(t, "cart") +
         (t.voucherCzk > 0 ? "<div class=\"cart-rowline\"><span>Dárkový poukaz " + esc(t.voucher.code) + "</span><b>− " + fmt(t.voucherCzk) + "</b></div>" : "") +
+        (t.voucherCzk > 0 && voucherRemaining(t.voucher) - t.voucherCzk > 0 ? "<p class=\"cart-note\" style=\"margin-top:6px\">Z poukazu vám na kódu zbývá " + fmt(voucherRemaining(t.voucher) - t.voucherCzk) + " na další čištění.</p>" : "") +
         "<div class=\"cart-rowline total\"><span>" + dueLabel() + "</span><b>" + fmt(t.due) + "</b></div>" +
         (state.user && creditScopeNote(t) ? "<p class=\"cart-note\" style=\"margin-top:6px\">" + creditScopeNote(t) + "</p>" : "");
     }
@@ -2064,7 +2155,7 @@
     if (!res) return;
     res.style.display = "block";
     res.innerHTML = "<b>Poukaz je váš!</b> Kód poukazu: <span class=\"voucher-code\">" + esc(v.code) + "</span><br>" +
-      "Univerzální dárkový poukaz v hodnotě " + fmt(v.value_czk) + " · platí do " + fmtDate(v.expires_at) + ". Použít ho jde na cokoli z naší nabídky – všechny služby i dopravu mimo Brno.<br>" +
+      "Univerzální dárkový poukaz v hodnotě " + fmt(v.value_czk) + " · platí do " + fmtDate(v.expires_at) + ". Použít ho jde na cokoli z naší nabídky – všechny služby i dopravu mimo Brno. Když ho nevyčerpáte celý, zbytek vám zůstane na stejném kódu na další čištění.<br>" +
       "Kód si prosím uložte" + (v.buyer_email ? " – po zaplacení ho posíláme i na e-mail " + esc(v.buyer_email) : "") + ". Kdo poukaz dostane, zadá kód při objednávce do pole „Kód dárkového poukazu“ a hodnota se mu odečte z doplatku.";
   }
 
@@ -2148,9 +2239,10 @@
     if (code.indexOf(GIVEAWAY_PREFIX) === 0) { voucherMsg("Tohle je rozdávací poukaz – ten se v košíku nezadává. Přihlaste se (nebo zaregistrujte) a kód zadejte ve svém účtu, připíšeme vám ho jako kredit 200 Kč.", false); return; }
     DB.findVoucher(code).then(function (v) {
       if (!v) { voucherMsg("Tento kód jsme nenašli. Zkontrolujte ho prosím a zkuste to znovu.", false); return; }
-      if (v.status === "uplatneny") { voucherMsg("Tento poukaz už byl uplatněný – každý kód jde použít jen jednou.", false); return; }
+      if (v.status === "zruseny") { voucherMsg("Tento poukaz byl zrušený, použít ho nejde.", false); return; }
+      if (voucherRemaining(v) <= 0) { voucherMsg("Tento poukaz už je celý vyčerpaný.", false); return; }
       if (v.status !== "vydany" || voucherExpired(v)) { voucherMsg("Tomuto poukazu už skončila platnost, použít ho nejde.", false); return; }
-      appliedVoucher = { code: v.code, value_czk: v.value_czk, expires_at: v.expires_at };
+      appliedVoucher = { code: v.code, value_czk: v.value_czk, remaining_czk: voucherRemaining(v), expires_at: v.expires_at };
       voucherMsg("", true);
       renderCart(); renderCartModal();
     }).catch(function (e) { voucherMsg("Poukaz se nepodařilo ověřit: " + e.message, false); });
@@ -2196,13 +2288,17 @@
       }
     }).catch(function (e) { giveawayMsg("Poukaz se nepodařilo uplatnit: " + e.message, false); });
   }
-  // Stav zadaného poukazu u pole v košíku (hodnota + tlačítko odebrat).
+  // Stav zadaného poukazu u pole v košíku (zůstatek na kódu, kolik
+  // se z této objednávky použije a kolik na kódu zbývá + odebrat).
   function renderVoucherState() {
     var st = $("cartVoucherState"), inp = $("voucherCode"), btn = $("voucherApplyBtn");
     if (!st) return;
     if (appliedVoucher) {
+      var t = cartTotals();
+      var rem = voucherRemaining(appliedVoucher);
+      var left = rem - t.voucherCzk;
       st.style.display = "";
-      st.innerHTML = "Poukaz <b>" + esc(appliedVoucher.code) + "</b> v hodnotě " + fmt(appliedVoucher.value_czk) + " je přidaný – odečte se z doplatku. <button type=\"button\" class=\"mini-btn\" id=\"voucherRemoveBtn\">Odebrat poukaz</button>";
+      st.innerHTML = "Poukaz <b>" + esc(appliedVoucher.code) + "</b> – na kódu máte " + fmt(rem) + ". Z této objednávky se použije " + fmt(t.voucherCzk) + " a na kódu vám zbývá " + fmt(left) + ". <button type=\"button\" class=\"mini-btn\" id=\"voucherRemoveBtn\">Odebrat poukaz</button>";
       var rb = $("voucherRemoveBtn");
       if (rb) rb.addEventListener("click", removeVoucher);
       if (inp) inp.disabled = true;
@@ -2273,13 +2369,13 @@
         return null; // objednávka se NEODESÍLÁ
       }
       return (appliedVoucher ? DB.findVoucher(appliedVoucher.code) : Promise.resolve(null)).then(function (fresh) {
-        if (appliedVoucher && (!fresh || fresh.status !== "vydany" || voucherExpired(fresh))) {
+        if (appliedVoucher && (!fresh || fresh.status !== "vydany" || voucherExpired(fresh) || voucherRemaining(fresh) < t.voucherCzk)) {
           blocked = true;
           var badCode = appliedVoucher.code;
           appliedVoucher = null;
           renderCart();
           var cb2 = $("cartBox"); if (cb2) cb2.scrollIntoView({ behavior: "smooth", block: "center" });
-          alert("Objednávku jsme zatím NEODESLALI.\n\nDárkový poukaz " + badCode + " už neplatí (byl mezitím uplatněný, zrušený, nebo mu skončila platnost), proto jsme ho z objednávky odebrali. Zkontrolujte si prosím souhrn a objednávku odešlete znovu.");
+          alert("Objednávku jsme zatím NEODESLALI.\n\nDárkový poukaz " + badCode + " už nejde použít v této výši (byl mezitím vyčerpaný, zrušený, nebo mu skončila platnost), proto jsme ho z objednávky odebrali. Zkontrolujte si prosím souhrn a objednávku odešlete znovu.");
           return null; // objednávka se NEODESÍLÁ
         }
         var order = {
@@ -2300,9 +2396,10 @@
           est_minutes: estimateJobMinutes(t.items)
         };
         return DB.createOrder(order, booking).then(function (o) {
-          // Uplatněný poukaz se hned označí jako použitý, ať nejde
-          // použít dvakrát.
-          if (t.voucher) DB.redeemVoucher(t.voucher.code, o.id).catch(function () {});
+          // Z poukazu se hned odečte jen částka téhle objednávky
+          // (zůstatek na kódu zůstává na další objednávky), ať stejný
+          // zůstatek nejde slíbit dvakrát.
+          if (t.voucher) DB.redeemVoucher(t.voucher.code, o.id, t.voucherCzk).catch(function () {});
           appliedVoucher = null;
           // Objednávka je dokončená → záznam košíku se uzavře (smaže), aby
           // na něj nikdy nepřišla připomínka nedokončené objednávky. Podpis
@@ -2350,13 +2447,13 @@
     // a doplatek snižuje jen poukaz (amount_due_czk = t.due).
     var blocked = false;
     (appliedVoucher ? DB.findVoucher(appliedVoucher.code) : Promise.resolve(null)).then(function (fresh) {
-      if (appliedVoucher && (!fresh || fresh.status !== "vydany" || voucherExpired(fresh))) {
+      if (appliedVoucher && (!fresh || fresh.status !== "vydany" || voucherExpired(fresh) || voucherRemaining(fresh) < t.voucherCzk)) {
         blocked = true;
         var badCode = appliedVoucher.code;
         appliedVoucher = null;
         renderCart();
         var cbx = $("cartBox"); if (cbx) cbx.scrollIntoView({ behavior: "smooth", block: "center" });
-        alert("Objednávku jsme zatím NEODESLALI.\n\nDárkový poukaz " + badCode + " už neplatí (byl mezitím uplatněný, zrušený, nebo mu skončila platnost), proto jsme ho z objednávky odebrali. Zkontrolujte si prosím souhrn a objednávku odešlete znovu.");
+        alert("Objednávku jsme zatím NEODESLALI.\n\nDárkový poukaz " + badCode + " už nejde použít v této výši (byl mezitím vyčerpaný, zrušený, nebo mu skončila platnost), proto jsme ho z objednávky odebrali. Zkontrolujte si prosím souhrn a objednávku odešlete znovu.");
         return null; // objednávka se NEODESÍLÁ
       }
       var order = {
@@ -2382,7 +2479,7 @@
         // Uplatnění poukazu v ukázce označí rovnou web; v ostrém
         // režimu ho provede serverová funkce / webhook (z prohlížeče
         // to nejde – tabulka vouchers nemá klientské RLS politiky).
-        if (DEMO && t.voucher) DB.redeemVoucher(t.voucher.code, o.id).catch(function () {});
+        if (DEMO && t.voucher) DB.redeemVoucher(t.voucher.code, o.id, t.voucherCzk).catch(function () {});
         appliedVoucher = null;
         cartClosedSig = JSON.stringify(t.items) + "|" + cartEmailValue();
         try { localStorage.removeItem(CART_LS_KEY); } catch (e) {}
@@ -2754,6 +2851,14 @@
         // tabulka se překreslí podle aktuálních filtrů.
         adminInvoicesCache = invoices || [];
         renderAdminInvoices();
+        // Přehled prodaných poukazů: původní hodnota, vyčerpáno
+        // a zůstatek na kódu (zůstatkový model, schema-14).
+        DB.adminVouchers().then(function (vouchers) {
+          var lv = $("adminVouchers"); if (!lv) return;
+          lv.innerHTML = (vouchers || []).length ? vouchers.map(function (v) {
+            return "<li><b>" + esc(v.code) + "</b> · hodnota " + fmt(v.value_czk) + " · vyčerpáno " + fmt(voucherDrawn(v)) + " · <b>zbývá " + fmt(voucherRemaining(v)) + "</b> · " + esc(VOUCHER_STATUS_LABELS[v.status] || v.status) + " · platí do " + fmtDate(v.expires_at) + (v.buyer_email ? " · " + esc(v.buyer_email) : "") + "</li>";
+          }).join("") : "<li>Zatím žádné prodané poukazy.</li>";
+        }).catch(function () {});
         var invByOrder = {}; (invoices || []).forEach(function (i) { (invByOrder[i.order_id] = invByOrder[i.order_id] || []).push(i); });
         $("adminOrders").innerHTML = r.orders.length ? r.orders.map(function (o) { return "<li>" + fmtDate(o.created_at) + " – " + esc(names[o.user_id] || "?") + " · " + esc(CREDIT_RULES.CHANNEL_LABELS[o.channel] || o.channel) + " · " + fmt(o.total_czk) + (o.credit_used_czk ? " · kredit −" + fmt(o.credit_used_czk) : "") + " · " + esc(ORDER_STATUS_LABELS[o.payment_status] || o.payment_status) + payMethodNote(o) + orderBreakdownHtml(o) + adminOrderExtraHtml(o, state.profiles) + "<div style=\"margin:4px 0\"><b>Příplatky na místě:</b> <input type=\"text\" data-extra-desc=\"" + o.id + "\" placeholder=\"Popis (např. silné znečištění)\" style=\"max-width:220px\"> <input type=\"number\" min=\"1\" step=\"1\" data-extra-amount=\"" + o.id + "\" placeholder=\"Kč\" style=\"width:90px\"> <button type=\"button\" class=\"mini-btn\" data-extra-add=\"" + o.id + "\">Přidat příplatek</button></div>" + invoiceHtml(o, invByOrder[o.id]) + orderAdminActionsHtml(o) + "<label class=\"steam-line\"><input type=\"checkbox\" data-steamfree=\"" + o.id + "\"" + (o.steam_free_applied ? " checked" : "") + "><span>Pára zdarma využita (zákazníkovi se do úspor připočte " + fmt(STEAM_FREE_CZK) + ")</span></label></li>"; }).join("") : "<li>Zatím žádné objednávky.</li>";
         document.querySelectorAll("[data-steamfree]").forEach(function (cb) {
