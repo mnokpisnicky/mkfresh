@@ -319,22 +319,32 @@
   // Akční tlačítka u objednávky v administraci (audity A4 + A5):
   // „Označit jako zaplaceno" jen u platby po dokončení práce (teprve
   // tím se odečte uplatněný kredit a objednávka se započítá do úspor
-  // zákazníka); „Zrušit objednávku" u každé dosud nezrušené (vrátí
-  // uplatněný kredit i dárkový poukaz a zruší rezervaci – viz
-  // DB.adminCancelOrder).
+  // zákazníka). „Zrušit objednávku" (vrátí uplatněný kredit i dárkový
+  // poukaz a zruší rezervaci – viz DB.adminCancelOrder) je od
+  // zjednodušení detailu v rozbalovací části „Podrobnosti" –
+  // viz adminOrderDetailsHtml.
   function orderAdminActionsHtml(o) {
     if (o.payment_status === "zruseno") return "";
-    var h = "<div style=\"margin:4px 0\">";
-    if (o.payment_status === "po_praci") h += "<button type=\"button\" class=\"mini-btn\" data-order-paid=\"" + o.id + "\">Označit jako zaplaceno</button> ";
-    h += "<button type=\"button\" class=\"mini-btn\" data-order-cancel=\"" + o.id + "\">Zrušit objednávku</button></div>";
+    if (o.payment_status !== "po_praci") return "";
+    return "<div style=\"margin:4px 0\"><button type=\"button\" class=\"mini-btn\" data-order-paid=\"" + o.id + "\">Označit jako zaplaceno</button></div>";
+  }
+  // Administrace – průběh zakázky (schema-12): zóna pro fotky před/po
+  // a – když je zakázka přiřazená Milanovi samotnému – i jeho
+  // řidičské ovládání (jízda, fotky, hotovo). Výběr „Kdo jede",
+  // sledovací odkaz a mapa jsou v rozbalovací části „Podrobnosti"
+  // (adminOrderDetailsHtml).
+  function adminOrderExtraHtml(o, profiles) {
+    if (o.payment_status === "zruseno") return "";
+    var h = "";
+    if (o.assigned_to && state.user && o.assigned_to === state.user.id) h += "<div data-driverzone-admin=\"" + o.id + "\"></div>";
+    h += "<div data-adminphotos=\"" + o.id + "\"></div>";
     return h;
   }
-  // Administrace – řidič zakázky (schema-12): výběr, kdo k zákazníkovi
-  // jede (Milan nebo zaměstnanec), sledovací odkaz pro zákazníka,
-  // u běžící jízdy tlačítko „Kde je – mapa" s poslední polohou, zóna
-  // pro fotky před/po a – když je zakázka přiřazená Milanovi samotnému
-  // – i jeho řidičské ovládání (jízda, fotky, hotovo).
-  function adminOrderExtraHtml(o, profiles) {
+  // Administrace – rozbalovací „Podrobnosti" zakázky: výběr, kdo
+  // k zákazníkovi jede (Milan nebo zaměstnanec), sledovací odkaz pro
+  // zákazníka, u běžící jízdy tlačítko „Kde je – mapa" s poslední
+  // polohou a zrušení objednávky.
+  function adminOrderDetailsHtml(o, profiles) {
     if (o.payment_status === "zruseno") return "";
     var drivers = (profiles || []).filter(function (p) { return p.is_admin || p.role === "zamestnanec"; });
     var h = "<div class=\"assign-row\"><span><b>Kdo jede:</b></span> <select data-assign=\"" + o.id + "\" aria-label=\"Kdo jede k zákazníkovi\">";
@@ -344,8 +354,7 @@
     if (o.ride_active) h += " <button type=\"button\" class=\"mini-btn\" data-emp-map=\"" + o.id + "\">Kde je – mapa</button> <span data-lastping=\"" + o.id + "\" style=\"font-size:13px;color:var(--muted)\"></span>";
     h += "</div>";
     if (o.tracking_token) h += "<div class=\"track-link\">Sledování pro zákazníka: https://mkfresh.cz/?sledovat=" + esc(o.tracking_token) + " <button type=\"button\" class=\"mini-btn\" data-track-copy=\"" + esc(o.tracking_token) + "\">Kopírovat odkaz</button></div>";
-    if (o.assigned_to && state.user && o.assigned_to === state.user.id) h += "<div data-driverzone-admin=\"" + o.id + "\"></div>";
-    h += "<div data-adminphotos=\"" + o.id + "\"></div>";
+    h += "<div style=\"margin:6px 0 2px\"><button type=\"button\" class=\"mini-btn\" data-order-cancel=\"" + o.id + "\">Zrušit objednávku</button></div>";
     return h;
   }
   function orderFinalCzk(o) {
@@ -2591,10 +2600,16 @@
     return c;
   }
 
+  // Krokový průchod zakázkou (zjednodušení pohledu, Milan 20. 12. 2026):
+  // Krok 1 jízda, Krok 2 fotky před, Krok 3 fotky po, Krok 4 hotovo.
+  // Jen prezentace – všechny data-* háčky a třídy pro JS zůstávají.
   function driverControlsHtml(o, photos) {
     var c = photoCounts(photos);
     var canFinish = o.work_status !== "hotovo" && c.pred >= 2 && c.po >= 2;
-    var h = "<div class=\"emp-actions\">";
+    var h = "<div class=\"ord-flow-title\">Průběh zakázky</div>";
+    h += "<div class=\"step-block\">";
+    h += "<div class=\"step-head\"><span class=\"step-num\">1</span><span>Jízda k zákazníkovi</span></div>";
+    h += "<div class=\"emp-actions\">";
     if (o.work_status === "nova") h += "<button type=\"button\" class=\"mini-btn\" data-emp-confirm=\"" + o.id + "\">Potvrdit zakázku</button> ";
     if (o.work_status !== "hotovo") {
       if (o.ride_active) h += "<span class=\"ride-status on\">● Sdílím polohu – jsem na cestě</span> <button type=\"button\" class=\"mini-btn\" data-emp-stop=\"" + o.id + "\">Ukončit jízdu</button>";
@@ -2602,20 +2617,25 @@
     } else if (o.ride_active) {
       h += "<span class=\"ride-status on\">● Sdílím polohu</span>";
     }
-    h += "</div>";
+    h += "</div></div>";
     h += "<div class=\"photo-block\">";
     ["pred", "po"].forEach(function (kind) {
       var list = (photos || []).filter(function (p) { return p.kind === kind; });
-      h += "<h4>Fotky " + (kind === "pred" ? "PŘED zahájením" : "PO dokončení") + " – " + list.length + "/2</h4>";
+      h += "<div class=\"step-block\">";
+      h += "<div class=\"step-head\"><span class=\"step-num\">" + (kind === "pred" ? "2" : "3") + "</span><span>Fotky " + (kind === "pred" ? "PŘED zahájením" : "PO dokončení") + " – " + list.length + "/2</span></div>";
       h += "<div class=\"photo-thumbs\">" + (list.length ? list.map(function (p) { return "<img data-photo-kind=\"" + kind + "\" src=\"" + esc(p.img) + "\" alt=\"Fotka " + (kind === "pred" ? "před" : "po") + " u zakázky\">"; }).join("") : "<span class=\"photo-empty\">Zatím žádné fotky.</span>") + "</div>";
       if (o.work_status !== "hotovo") h += "<label class=\"mini-btn photo-add\">+ Přidat fotku " + (kind === "pred" ? "před" : "po") + "<input type=\"file\" accept=\"image/*\" multiple data-photo-input=\"" + kind + "\" data-photo-order=\"" + o.id + "\" hidden></label>";
+      h += "</div>";
     });
     h += "<p class=\"photo-hint\">" + (o.work_status === "hotovo"
       ? "Zakázka je dokončená, sdílení polohy je vypnuté."
       : (canFinish
         ? "Fotky jsou kompletní – zakázku můžete označit jako hotovou."
         : "K dokončení zakázky potřebujete aspoň 2 fotky před a 2 fotky po (teď máte před " + c.pred + " a po " + c.po + ").")) + "</p>";
-    h += "<div class=\"emp-actions\"><button type=\"button\" class=\"mini-btn\" data-emp-finish=\"" + o.id + "\"" + (canFinish ? "" : " disabled") + ">Hotovo – dokončit zakázku</button></div>";
+    h += "</div>";
+    h += "<div class=\"step-block\">";
+    h += "<div class=\"step-head\"><span class=\"step-num\">4</span><span>Dokončení</span></div>";
+    h += "<div class=\"emp-actions\"><button type=\"button\" class=\"mini-btn btn-finish\" data-emp-finish=\"" + o.id + "\"" + (canFinish ? "" : " disabled") + ">Hotovo – dokončit zakázku</button></div>";
     h += "</div>";
     return h;
   }
@@ -2722,7 +2742,7 @@
     if (o.note) h += "<div><span>Poznámka:</span> " + esc(o.note) + "</div>";
     h += "<div><span>Stav práce:</span> <b>" + esc(WORK_STATUS_LABELS[o.work_status] || o.work_status || "Nová") + "</b></div>";
     h += "</div>";
-    h += driverControlsHtml(o, photos || []);
+    h += "<div class=\"ord-flow\">" + driverControlsHtml(o, photos || []) + "</div>";
     h += "</div>";
     return h;
   }
@@ -2860,7 +2880,24 @@
           }).join("") : "<li>Zatím žádné prodané poukazy.</li>";
         }).catch(function () {});
         var invByOrder = {}; (invoices || []).forEach(function (i) { (invByOrder[i.order_id] = invByOrder[i.order_id] || []).push(i); });
-        $("adminOrders").innerHTML = r.orders.length ? r.orders.map(function (o) { return "<li>" + fmtDate(o.created_at) + " – " + esc(names[o.user_id] || "?") + " · " + esc(CREDIT_RULES.CHANNEL_LABELS[o.channel] || o.channel) + " · " + fmt(o.total_czk) + (o.credit_used_czk ? " · kredit −" + fmt(o.credit_used_czk) : "") + " · " + esc(ORDER_STATUS_LABELS[o.payment_status] || o.payment_status) + payMethodNote(o) + orderBreakdownHtml(o) + adminOrderExtraHtml(o, state.profiles) + "<div style=\"margin:4px 0\"><b>Příplatky na místě:</b> <input type=\"text\" data-extra-desc=\"" + o.id + "\" placeholder=\"Popis (např. silné znečištění)\" style=\"max-width:220px\"> <input type=\"number\" min=\"1\" step=\"1\" data-extra-amount=\"" + o.id + "\" placeholder=\"Kč\" style=\"width:90px\"> <button type=\"button\" class=\"mini-btn\" data-extra-add=\"" + o.id + "\">Přidat příplatek</button></div>" + invoiceHtml(o, invByOrder[o.id]) + orderAdminActionsHtml(o) + "<label class=\"steam-line\"><input type=\"checkbox\" data-steamfree=\"" + o.id + "\"" + (o.steam_free_applied ? " checked" : "") + "><span>Pára zdarma využita (zákazníkovi se do úspor připočte " + fmt(STEAM_FREE_CZK) + ")</span></label></li>"; }).join("") : "<li>Zatím žádné objednávky.</li>";
+        // Zjednodušený detail zakázky (Milan 20. 12. 2026): hlavička,
+        // krokový „Průběh zakázky" a pod ním sbalené rozbalovací
+        // části Položky a cena / Faktury / Podrobnosti. Jen struktura
+        // pohledu – všechny bloky i data-* háčky zůstávají stejné.
+        $("adminOrders").innerHTML = r.orders.length ? r.orders.map(function (o) {
+          var extrasForm = "<div style=\"margin:4px 0\"><b>Příplatky na místě:</b> <input type=\"text\" data-extra-desc=\"" + o.id + "\" placeholder=\"Popis (např. silné znečištění)\" style=\"max-width:220px\"> <input type=\"number\" min=\"1\" step=\"1\" data-extra-amount=\"" + o.id + "\" placeholder=\"Kč\" style=\"width:90px\"> <button type=\"button\" class=\"mini-btn\" data-extra-add=\"" + o.id + "\">Přidat příplatek</button></div>";
+          var steamLine = "<label class=\"steam-line\"><input type=\"checkbox\" data-steamfree=\"" + o.id + "\"" + (o.steam_free_applied ? " checked" : "") + "><span>Pára zdarma využita (zákazníkovi se do úspor připočte " + fmt(STEAM_FREE_CZK) + ")</span></label>";
+          var flow = adminOrderExtraHtml(o, state.profiles);
+          var h = "<li class=\"ord-card\">";
+          h += "<div class=\"ord-head\"><div class=\"ord-head-main\">" + fmtDate(o.created_at) + " – " + esc(names[o.user_id] || "?") + "</div><div class=\"ord-head-meta\">" + esc(CREDIT_RULES.CHANNEL_LABELS[o.channel] || o.channel) + " · " + fmt(o.total_czk) + (o.credit_used_czk ? " · kredit −" + fmt(o.credit_used_czk) : "") + " · " + esc(ORDER_STATUS_LABELS[o.payment_status] || o.payment_status) + payMethodNote(o) + "</div></div>";
+          if (flow) h += "<div class=\"ord-flow\">" + flow + "</div>";
+          h += "<details class=\"ord-sec\"><summary>Položky a cena</summary><div class=\"ord-sec-body\">" + orderBreakdownHtml(o) + extrasForm + steamLine + "</div></details>";
+          h += "<details class=\"ord-sec\"><summary>Faktury</summary><div class=\"ord-sec-body\">" + invoiceHtml(o, invByOrder[o.id]) + orderAdminActionsHtml(o) + "</div></details>";
+          var detailsHtml = adminOrderDetailsHtml(o, state.profiles);
+          if (detailsHtml) h += "<details class=\"ord-sec\"><summary>Podrobnosti</summary><div class=\"ord-sec-body\">" + detailsHtml + "</div></details>";
+          h += "</li>";
+          return h;
+        }).join("") : "<li>Zatím žádné objednávky.</li>";
         document.querySelectorAll("[data-steamfree]").forEach(function (cb) {
           cb.addEventListener("change", function () { DB.adminSetSteamFree(cb.dataset.steamfree, cb.checked).then(refreshAll).catch(function (e) { alert("Nepodařilo se uložit: " + e.message); }); });
         });
