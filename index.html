@@ -645,7 +645,7 @@ table.ledger td.minus{color:#C0392B;font-weight:800}
         <div class="cart-box" id="cartBox">
           <h4>🛒 Košík a rezervace termínu</h4>
           <p class="credit-line" id="creditInfo">Načítám kredit…</p>
-          <label class="credit-use"><input type="checkbox" id="useCredit"> Použít můj kredit (max. polovina ceny objednávky)</label>
+          <label class="credit-use"><input type="checkbox" id="useCredit"> Použít můj kredit</label>
           <div class="credit-amt"><input type="number" id="creditAmount" min="0" step="50" value="0" inputmode="numeric"><span>Kč z kreditu</span></div>
           <div class="voucher-apply">
             <label for="voucherCode">Kód dárkového poukazu (nepovinné)</label>
@@ -748,7 +748,7 @@ table.ledger td.minus{color:#C0392B;font-weight:800}
       <div class="acct-card"><small>Krok 2</small><div class="big" style="font-size:22px">V účtu máte přehled</div><p>Vidíte svůj kredit, kolik lidí jste už doporučili, a historii všech objednávek – minulé i naplánované, s cenami.</p></div>
       <div class="acct-card"><small>Krok 3</small><div class="big" style="font-size:22px">Napište recenzi a doporučte nás</div><p>Po čištění nám prosím napište recenzi na Firmy.cz a doporučte nás dál. Nový zákazník při registraci zadá <b>váš kód doporučení</b> (najdete ho ve svém účtu) – systém pak sám ví, kdo koho doporučil; při objednávce může uvést i vaše jméno. Screenshot recenze nám pak můžete nahrát přímo sem do účtu jako potvrzení.</p></div>
       <div class="acct-card"><small>Krok 4</small><div class="big" style="font-size:22px">Připíšeme kredit oběma</div><p>Jakmile má nový zákazník po prvním čištění, dostanete vy i on <b>200&nbsp;Kč kreditu</b> a <b>parní dezinfekci sedačky zdarma</b>.</p></div>
-      <div class="acct-card"><small>Krok 5</small><div class="big" style="font-size:22px">Kredit uplatníte příště</div><p>Při další objednávce si kredit odečtete z ceny – nejvýš polovinu ceny objednávky, zbytek kreditu vám zůstává na příště. Kredit platí 12 měsíců a jde odečíst jen ze služeb čištěných tepovačem (sedačky, čalounění, kusové koberce a matrace) – na ostatní služby ho použít nejde, strop poloviny ceny se počítá jen z nich a kredit jde uplatnit na čištění tepovačem nad 1 000 Kč. Kredit může snížit cenu samotného čištění tepovačem nejníž na 1 000 Kč.</p></div>
+      <div class="acct-card"><small>Krok 5</small><div class="big" style="font-size:22px">Kredit uplatníte příště</div><p>Při další objednávce si kredit odečtete z ceny služeb čištěných tepovačem, zbytek kreditu vám zůstává na příště. Kredit platí 12 měsíců a jde odečíst jen ze služeb čištěných tepovačem (sedačky, čalounění, kusové koberce a matrace) – na ostatní služby ho použít nejde, strop poloviny ceny se počítá jen z nich a kredit jde uplatnit na čištění tepovačem nad 1 000 Kč. Kredit může snížit cenu samotného čištění tepovačem nejníž na 1 000 Kč.</p></div>
     </div>
     <p class="sub" style="margin-bottom:0">Kredit platí jen u přímých objednávek za ceny z tohoto webu (web, telefon, SMS, e-mail) – ne u voucherů Slevomatu. Kredit se nedá vyplatit ani převést na někoho jiného.</p>
   </div>
@@ -835,7 +835,7 @@ table.ledger td.minus{color:#C0392B;font-weight:800}
 
     <div class="admin-block">
       <h3>2) Zapsat přímou objednávku (telefon / SMS / e-mail / sítě)</h3>
-      <p>Objednávky mimo web se počítají stejně jako z webu – zákazník v profilu uvidí objednávku i pohyb kreditu. Kredit jde uplatnit nejvýš do poloviny ceny a jen do výše zůstatku.</p>
+      <p>Objednávky mimo web se počítají stejně jako z webu – zákazník v profilu uvidí objednávku i pohyb kreditu. Kredit jde uplatnit jen na služby čištěné tepovačem, nejvýš do výše zůstatku, a z ceny čištění musí zákazník zaplatit vždycky aspoň 1 000 Kč.</p>
       <div class="mfield"><label for="moCustomer">Zákazník</label><select id="moCustomer"></select></div>
       <div class="mfield"><label for="moChannel">Jak objednávka přišla</label>
         <select id="moChannel"><option value="telefon">Telefon</option><option value="sms">SMS</option><option value="email">E-mail</option><option value="socialni_site">Sociální sítě</option></select></div>

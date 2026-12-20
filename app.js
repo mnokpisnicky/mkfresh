@@ -1651,9 +1651,9 @@
         // Maximum určila podlaha čištění tepovačem, ne polovina ceny.
         creditInfo.textContent = "Váš kredit: " + fmt(state.balance) + " · u této objednávky lze použít nejvýš " + fmt(t.creditMax) + " — za čištění tepovačem musí po uplatnění kreditu zůstat zaplaceno aspoň 1 000 Kč.";
       } else if (creditScopeNote(t)) {
-        creditInfo.textContent = "Váš kredit: " + fmt(state.balance) + " · u této objednávky lze použít nejvýš " + fmt(t.creditMax) + " — kredit se počítá jen ze služeb čištěných tepovačem (max. polovina jejich ceny).";
+        creditInfo.textContent = "Váš kredit: " + fmt(state.balance) + " · u této objednávky lze použít nejvýš " + fmt(t.creditMax) + " — kredit se počítá jen ze služeb čištěných tepovačem.";
       } else {
-        creditInfo.textContent = "Váš kredit: " + fmt(state.balance) + " · u této objednávky lze použít nejvýš " + fmt(t.creditMax) + " (max. polovina ceny).";
+        creditInfo.textContent = "Váš kredit: " + fmt(state.balance) + " · u této objednávky lze použít nejvýš " + fmt(t.creditMax) + ".";
       }
       if (amt) { amt.disabled = false; amt.max = t.creditMax; if (chk && chk.checked && (parseInt(amt.value, 10) || 0) > t.creditMax) amt.value = t.creditMax; if (chk && chk.checked && !(parseInt(amt.value, 10) > 0)) amt.value = t.creditMax; }
       if (chk) chk.disabled = false;
@@ -2448,7 +2448,7 @@
         }
         closeAuth(); refreshAll(); returnToCartAfterAuth();
         var msg = DEMO ? "Účet vytvořen (ukázkový režim)." : "Účet vytvořen. Pokud přijde potvrzovací e-mail, klikněte prosím na odkaz v něm.";
-        msg += "\n\nJako nový zákazník máte u nás uvítací kredit " + fmt(WELCOME_CZK) + " – použijete ho hned u první objednávky (platí pro něj stejná pravidla jako pro ostatní kredit – jen na čištění tepovačem a nejvýš polovinu jeho ceny).";
+        msg += "\n\nJako nový zákazník máte u nás uvítací kredit " + fmt(WELCOME_CZK) + " – použijete ho hned u první objednávky. Kredit jde použít jen na čištění tepovačem a z jeho ceny zaplatíte vždycky aspoň 1 000 Kč. Když nás doporučíte známému a napíšete recenzi na Firmy.cz, dostanete dalších 200 Kč a k tomu parní dezinfekci sedačky zdarma na další objednávku.";
         if (ref.status === "linked") msg += "\n\nDoporučení je zapsané" + (ref.referrer_name ? " (doporučil vás " + ref.referrer_name + ")" : "") + " – po vašem prvním čištění a jeho recenzi na Firmy.cz dostanete odměnu oba.";
         if (ref.status === "unknown") msg += "\n\nPozor: kód doporučení „" + refCode + "“ jsme nenašli, takže se doporučení nezapsalo. Zkontrolujte ho prosím u toho, kdo vám ho dal.";
         alert(msg);
