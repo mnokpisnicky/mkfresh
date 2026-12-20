@@ -94,6 +94,8 @@ blockquote{margin:22px 0;padding:20px 22px;background:var(--amber-soft);border-r
 .prow{display:flex;justify-content:space-between;gap:16px;padding:15px 20px;border-bottom:1px solid var(--line);font-size:15.5px}
 .prow:last-child{border-bottom:0} .prow b{white-space:nowrap;font-size:16px}
 .prow small{display:block;color:var(--muted);font-weight:400;font-size:13.5px;margin-top:2px}
+.prow small.priplatek{color:#D92D20;font-weight:700}
+@media (prefers-color-scheme: dark){ .prow small.priplatek{color:#FF7A70} }
 .price-note{font-size:13.5px;color:var(--muted);margin-top:14px}
 /* benefits */
 .ben-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
@@ -331,9 +333,10 @@ footer .footer-links a{font-weight:700}
 
     <div class="price-panel active" id="panel-sedacky">
       <div class="price-table">
-        <div class="prow"><span>Sedačka 3místná</span><b>od 1 300 Kč</b></div>
-        <div class="prow"><span>Sedačka tvar L</span><b>od 1 600 Kč</b></div>
-        <div class="prow"><span>Sedačka tvar U</span><b>od 1 900 Kč</b></div>
+        <div class="prow"><span>Sedačka dvoumístná<small class="priplatek">Snímatelné polštáře +100 Kč/ks</small></span><b>od 1 000 Kč</b></div>
+        <div class="prow"><span>Sedačka 3místná<small class="priplatek">Snímatelné polštáře +100 Kč/ks</small></span><b>od 1 300 Kč</b></div>
+        <div class="prow"><span>Sedačka tvar L<small class="priplatek">Snímatelné polštáře +100 Kč/ks</small></span><b>od 1 600 Kč</b></div>
+        <div class="prow"><span>Sedačka tvar U<small class="priplatek">Snímatelné polštáře +100 Kč/ks</small></span><b>od 1 900 Kč</b></div>
         <div class="prow"><span>Křeslo</span><b>od 550 Kč</b></div>
         <div class="prow"><span>Kancelářská židle (textilní / čalouněná)</span><b>od 200 Kč / ks</b></div>
         <div class="prow"><span>Jídelní židle (sedák a opěrka)</span><b>od 120 Kč / ks</b></div>
@@ -436,9 +439,11 @@ footer .footer-links a{font-weight:700}
         <p class="calc-hint">Vyberte kategorii stejně jako v ceníku výše — uvidíte jen položky z ní. Naklikané množství se zachová i při přepínání kategorií a všechno se sečte dole v souhrnu vpravo.</p>
         <div class="calc-panel active" data-cpanel="sedacky">
           <div class="calc-group-head"><h3>Sedačky &amp; čalounění</h3><p>Sedačky, křesla, židle a koberce — stejně jako v ceníku výše.</p></div>
+          <div class="calc-row" data-name="Sedačka dvoumístná" data-price="1000"><div class="calc-info"><b>Sedačka dvoumístná</b><span>hloubkové extrakční čištění · od 1 000 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat dvoumístnou sedačku">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat dvoumístnou sedačku">+</button></div></div>
           <div class="calc-row" data-name="Sedačka 3místná" data-price="1300"><div class="calc-info"><b>Sedačka 3místná</b><span>hloubkové extrakční čištění · od 1 300 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat sedačku 3místnou">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat sedačku 3místnou">+</button></div></div>
         <div class="calc-row" data-name="Sedačka tvar L" data-price="1600"><div class="calc-info"><b>Sedačka tvar L</b><span>od 1 600 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat sedačku tvar L">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat sedačku tvar L">+</button></div></div>
         <div class="calc-row" data-name="Sedačka tvar U" data-price="1900"><div class="calc-info"><b>Sedačka tvar U</b><span>od 1 900 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat sedačku tvar U">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat sedačku tvar U">+</button></div></div>
+        <div class="calc-row" data-name="Snímatelný polštář" data-price="100"><div class="calc-info"><b>Snímatelný polštář</b><span>příplatek k sedačce · 100 Kč/ks</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat snímatelný polštář">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat snímatelný polštář">+</button></div></div>
         <div class="calc-row" data-name="Křeslo" data-price="550"><div class="calc-info"><b>Křeslo</b><span>od 550 Kč</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat křeslo">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat křeslo">+</button></div></div>
         <div class="calc-row" data-name="Kancelářská židle" data-price="200"><div class="calc-info"><b>Kancelářská židle</b><span>textilní / čalouněná · od 200 Kč / ks</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat kancelářskou židli">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat kancelářskou židli">+</button></div></div>
         <div class="calc-row" data-name="Jídelní židle" data-price="120"><div class="calc-info"><b>Jídelní židle</b><span>sedák a opěrka · od 120 Kč / ks</span></div><div class="calc-stepper"><button type="button" data-action="dec" aria-label="Odebrat jídelní židli">−</button><span class="calc-qty">0</span><button type="button" class="plus" data-action="inc" aria-label="Přidat jídelní židli">+</button></div></div>
