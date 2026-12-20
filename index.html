@@ -4,8 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14342A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MKfresh">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>MKfresh | Čištění sedaček Brno</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -360,6 +367,27 @@ table.ledger td.minus{color:#C0392B;font-weight:800}
 .credit-example p{margin:2px 0}
 .credit-example .ex-ok{color:#4ade80;font-weight:800}
 .credit-example .ex-no{color:#f87171;font-weight:800}
+
+/* Zaměstnanecká aplikace: zakázky řidiče, jízda, fotky před/po, mapy */
+.emp-card{background:var(--card);border:1.5px solid var(--line-dark);border-radius:16px;padding:16px;margin:0 0 14px}
+.emp-card h3{margin:0 0 6px;font-size:17px}
+.emp-meta{font-size:14.5px;line-height:1.55;color:var(--ink)}
+.emp-meta span{color:var(--muted)}
+.emp-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.ride-status{display:inline-block;font-size:13.5px;font-weight:700;border-radius:999px;padding:5px 12px;background:var(--bg-grey);color:var(--muted)}
+.ride-status.on{background:#E4F5E4;color:#1E7A1E}
+@media (prefers-color-scheme: dark){ .ride-status.on{background:#17351A;color:#8BD18F} }
+.photo-block{margin:12px 0 4px;border-top:1px dashed var(--line-dark);padding-top:10px}
+.photo-block h4{margin:8px 0 6px;font-size:14.5px}
+.photo-thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.photo-thumbs img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1.5px solid var(--line-dark)}
+.photo-thumbs .photo-empty{font-size:13.5px;color:var(--muted)}
+.photo-hint{font-size:13.5px;color:var(--muted);margin:6px 0 0}
+.photo-add{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.map-box{height:340px;border-radius:14px;border:1.5px solid var(--line-dark);overflow:hidden;background:var(--bg-grey)}
+.assign-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.assign-row select{min-height:44px;border-radius:10px;border:2px solid var(--line-dark);background:var(--card);color:var(--ink);font-family:inherit;font-size:14.5px;padding:6px 10px}
+.track-link{font-size:13px;word-break:break-all;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -667,6 +695,18 @@ table.ledger td.minus{color:#C0392B;font-weight:800}
   </div>
 </section>
 
+<!-- SLEDOVÁNÍ PŘÍJEZDU (odkaz ?sledovat=<token> pro zákazníka dané zakázky) -->
+<section id="sledovani" style="display:none">
+  <div class="wrap">
+    <p class="kicker">Sledování příjezdu</p>
+    <h2>Kde je náš pracovník</h2>
+    <p class="sub" id="trackStatus">Načítám stav zakázky…</p>
+    <div id="trackMapWrap" style="display:none"><div id="trackMap" class="map-box"></div></div>
+    <p id="trackPos" style="margin:12px 0 0;font-size:14.5px;color:var(--muted)"></p>
+    <p style="margin:10px 0 0;font-size:13.5px;color:var(--muted)">Poloha se ukazuje jen po dobu, kdy je pracovník na cestě právě k vám. Mimo jízdu vidíte jen stav zakázky.</p>
+  </div>
+</section>
+
 <!-- MŮJ ÚČET (staging fáze 1) -->
 <section id="muj-ucet" style="display:none">
   <div class="wrap">
@@ -726,6 +766,17 @@ table.ledger td.minus{color:#C0392B;font-weight:800}
     <p style="margin:0 0 10px;color:var(--muted);font-size:14.5px">Všechny vaše objednávky na jednom místě – minulé i naplánované, s cenou a stavem. U rezervací je i okno předpokládaného příjezdu.</p>
     <ul class="simple-list" id="myOrders"></ul>
     <button type="button" class="btn btn-outline" id="logoutBtn">Odhlásit se</button>
+  </div>
+</section>
+
+<!-- ZAMĚSTNANEC (vidí jen účet s rolí zaměstnanec) -->
+<section id="zamestnanec" style="display:none">
+  <div class="wrap">
+    <p class="kicker">Zaměstnanec</p>
+    <h2>Moje zakázky</h2>
+    <p class="sub">Tady máte zakázky, které vám Milan přiřadil. U každé zakázky: potvrďte ji, při odjezdu klepněte „Jsem na cestě" (poloha se pak ukazuje jen zákazníkovi této zakázky, a jen po dobu jízdy) a po dojetí a úklidu nahrajte fotky před a po – bez nich zakázka nejde dokončit.</p>
+    <div id="empOrders"></div>
+    <button type="button" class="btn btn-outline" id="empLogoutBtn">Odhlásit se</button>
   </div>
 </section>
 
@@ -1343,6 +1394,16 @@ document.querySelectorAll('.gal-filter').forEach(function(btn){
   </div>
 </div>
 
+<div class="modal-overlay" id="mapModal" role="dialog" aria-modal="true" aria-labelledby="mapModalTitle">
+  <div class="modal-card modal-card-wide">
+    <button type="button" class="modal-close" id="mapModalClose" aria-label="Zavřít mapu">✕</button>
+    <h3 id="mapModalTitle">Kde je pracovník</h3>
+    <p class="modal-sub" id="mapModalInfo">Načítám poslední polohu…</p>
+    <div id="adminMap" class="map-box"></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>

@@ -328,6 +328,25 @@
     h += "<button type=\"button\" class=\"mini-btn\" data-order-cancel=\"" + o.id + "\">Zrušit objednávku</button></div>";
     return h;
   }
+  // Administrace – řidič zakázky (schema-12): výběr, kdo k zákazníkovi
+  // jede (Milan nebo zaměstnanec), sledovací odkaz pro zákazníka,
+  // u běžící jízdy tlačítko „Kde je – mapa" s poslední polohou, zóna
+  // pro fotky před/po a – když je zakázka přiřazená Milanovi samotnému
+  // – i jeho řidičské ovládání (jízda, fotky, hotovo).
+  function adminOrderExtraHtml(o, profiles) {
+    if (o.payment_status === "zruseno") return "";
+    var drivers = (profiles || []).filter(function (p) { return p.is_admin || p.role === "zamestnanec"; });
+    var h = "<div class=\"assign-row\"><span><b>Kdo jede:</b></span> <select data-assign=\"" + o.id + "\" aria-label=\"Kdo jede k zákazníkovi\">";
+    h += "<option value=\"\"" + (!o.assigned_to ? " selected" : "") + ">— zatím nikdo —</option>";
+    drivers.forEach(function (p) { h += "<option value=\"" + p.id + "\"" + (o.assigned_to === p.id ? " selected" : "") + ">" + esc(p.full_name || p.email) + (p.is_admin ? " (Milan)" : " (zaměstnanec)") + "</option>"; });
+    h += "</select>";
+    if (o.ride_active) h += " <button type=\"button\" class=\"mini-btn\" data-emp-map=\"" + o.id + "\">Kde je – mapa</button> <span data-lastping=\"" + o.id + "\" style=\"font-size:13px;color:var(--muted)\"></span>";
+    h += "</div>";
+    if (o.tracking_token) h += "<div class=\"track-link\">Sledování pro zákazníka: https://mkfresh.cz/?sledovat=" + esc(o.tracking_token) + " <button type=\"button\" class=\"mini-btn\" data-track-copy=\"" + esc(o.tracking_token) + "\">Kopírovat odkaz</button></div>";
+    if (o.assigned_to && state.user && o.assigned_to === state.user.id) h += "<div data-driverzone-admin=\"" + o.id + "\"></div>";
+    h += "<div data-adminphotos=\"" + o.id + "\"></div>";
+    return h;
+  }
   function orderFinalCzk(o) {
     var due = (o.amount_due_czk != null) ? o.amount_due_czk : (o.total_czk || 0) - (o.credit_used_czk || 0) - (o.voucher_czk || 0);
     return due + orderExtrasTotal(o);
@@ -489,8 +508,55 @@
     while (d.getDay() !== dow) d.setDate(d.getDate() + 1);
     return d.toISOString().slice(0, 10);
   }
+  // Migrace ukázkových dat na schéma 12 (20. 12. 2026): role účtů,
+  // ukázkový zaměstnanec, přiřazení/sledovací token/stav práce u
+  // objednávek, tabulky pingů a fotek. Běží jen jednou (db.schemaV).
+  function demoMigrate12(db) {
+    if (!db || db.schemaV >= 12) return db;
+    db.users = db.users || [];
+    db.users.forEach(function (u) { if (!u.role) u.role = u.is_admin ? "admin" : "zakaznik"; });
+    if (!db.users.some(function (u) { return u.id === "demo-zamestnanec"; })) {
+      db.users.push({ id: "demo-zamestnanec", email: "zamestnanec@ukazka.cz", pass: "ukazka", full_name: "Ukázkový Pracovník", phone: "+420 777 000 333", is_admin: false, role: "zamestnanec", referral_code: "MKF-ZAM001", address_street: "Zámecká 1", address_city: "Nymburk", address_zip: "288 02" });
+    }
+    db.orders = db.orders || [];
+    db.orders.forEach(function (o) {
+      if (o.assigned_to === undefined) o.assigned_to = null;
+      if (!o.tracking_token) o.tracking_token = "demo-token-" + o.id;
+      if (!o.work_status) o.work_status = "nova";
+      if (o.ride_active === undefined) o.ride_active = false;
+      if (o.ride_started_at === undefined) o.ride_started_at = null;
+      if (o.ride_ended_at === undefined) o.ride_ended_at = null;
+      if (o.floor === undefined) o.floor = null;
+      if (o.elevator === undefined) o.elevator = null;
+    });
+    // Ukázkové zakázky pro zaměstnance a pro Milana jako řidiče
+    // (úterky – nekolidují s testy rezervací, které jedou Po/So).
+    if (!db.orders.some(function (o) { return o.id === "o-seed-zam1"; })) {
+      db.orders.push(
+        { id: "o-seed-zam1", user_id: null, channel: "web", assigned_to: "demo-zamestnanec", tracking_token: "ukazka-token-novak", work_status: "nova", ride_active: false, ride_started_at: null, ride_ended_at: null,
+          items: [{ name: "Sedačka tvar L", qty: 1, unit_price_czk: 1600, total_czk: 1600 }], total_czk: 1600, credit_used_czk: 0, amount_due_czk: 1600, payment_status: "po_praci", steam_free_applied: false,
+          customer_name: "Rodina Nováková", customer_address: "Kounicova 25, Brno", customer_phone: "+420 777 111 222", floor: "3", elevator: true, created_at: new Date().toISOString() },
+        { id: "o-seed-zam2", user_id: null, channel: "web", assigned_to: "demo-zamestnanec", tracking_token: "ukazka-token-dvorak", work_status: "nova", ride_active: false, ride_started_at: null, ride_ended_at: null,
+          items: [{ name: "Matrace 160×200", qty: 1, unit_price_czk: 1250, total_czk: 1250 }], total_czk: 1250, credit_used_czk: 0, amount_due_czk: 1250, payment_status: "po_praci", steam_free_applied: false,
+          customer_name: "Paní Dvořáková", customer_address: "Lidická 40, Brno", customer_phone: "+420 777 333 444", floor: "1", elevator: false, created_at: new Date().toISOString() },
+        { id: "o-seed-milan1", user_id: null, channel: "web", assigned_to: "demo-milan", tracking_token: "ukazka-token-svoboda", work_status: "nova", ride_active: false, ride_started_at: null, ride_ended_at: null,
+          items: [{ name: "Sedačka 3místná", qty: 1, unit_price_czk: 1300, total_czk: 1300 }], total_czk: 1300, credit_used_czk: 0, amount_due_czk: 1300, payment_status: "po_praci", steam_free_applied: false,
+          customer_name: "Pan Svoboda", customer_address: "Veveří 10, Brno", customer_phone: "+420 777 555 666", floor: null, elevator: null, created_at: new Date().toISOString() }
+      );
+      db.bookings = db.bookings || [];
+      db.bookings.push(
+        { id: "b-seed-zam1", order_id: "o-seed-zam1", user_id: null, booking_date: seedFutureDate(2, 37), booking_time: "10:00", arrival_window: "10:00–10:30", arrival_end: "10:30", est_minutes: 120, status: "nova", created_at: new Date().toISOString() },
+        { id: "b-seed-zam2", order_id: "o-seed-zam2", user_id: null, booking_date: seedFutureDate(2, 44), booking_time: "14:00", arrival_window: "14:00–14:30", arrival_end: "14:30", est_minutes: 90, status: "nova", created_at: new Date().toISOString() },
+        { id: "b-seed-milan1", order_id: "o-seed-milan1", user_id: null, booking_date: seedFutureDate(2, 37), booking_time: "14:00", arrival_window: "14:00–14:30", arrival_end: "14:30", est_minutes: 120, status: "nova", created_at: new Date().toISOString() }
+      );
+    }
+    if (!db.pings) db.pings = [];
+    if (!db.orderPhotos) db.orderPhotos = [];
+    db.schemaV = 12;
+    return db;
+  }
   function demoLoad() {
-    try { var raw = localStorage.getItem(LS_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+    try { var raw = localStorage.getItem(LS_KEY); if (raw) { var parsed = JSON.parse(raw); var needMig = !(parsed.schemaV >= 12); parsed = demoMigrate12(parsed); if (needMig) localStorage.setItem(LS_KEY, JSON.stringify(parsed)); return parsed; } } catch (e) {}
     var seed = {
       users: [
         { id: "demo-milan", email: "milan@mkfresh.cz", pass: "admin", full_name: "Milan Kocmánek", phone: "+420 792 256 515", is_admin: true, referral_code: "MKF-MILAN1", address_street: "Nové sady 988/2", address_city: "Brno", address_zip: "602 00" },
@@ -549,6 +615,7 @@
       blocked: [],
       session: null
     };
+    seed = demoMigrate12(seed);
     localStorage.setItem(LS_KEY, JSON.stringify(seed));
     return seed;
   }
@@ -963,15 +1030,114 @@
       db.ledger.push({ id: uid("l"), user_id: userId, amount: v.value_czk, reason: "poukaz_rozdavaci", created_at: now.toISOString(), expires_at: exp });
       demoSave(db);
       return Promise.resolve({ result: "ok", amount_czk: v.value_czk, credit_expires_at: exp });
+    },
+    // ---------- Zaměstnanec / řidič (demo): moje zakázky, jízda, fotky ----------
+    // Viditelnost polohy je jednosměrná a váže se ke konkrétní zakázce:
+    // ping jde zapsat jen k vlastní přiřazené zakázce s aktivní jízdou;
+    // polohy tu NIKDO nečte zpět kromě admina (adminLatestPing) a
+    // zákazníka dané zakázky přes trackByToken (jen při aktivní jízdě).
+    myAssignedOrders: function (userId) {
+      var db = demoLoad();
+      var orders = db.orders.filter(function (o) { return o.assigned_to === userId; })
+        .slice().sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); });
+      var ids = {}; orders.forEach(function (o) { ids[o.id] = true; });
+      var bookings = db.bookings.filter(function (b) { return ids[b.order_id]; });
+      return Promise.resolve({ orders: orders, bookings: bookings });
+    },
+    employeeConfirmOrder: function (orderId) {
+      var db = demoLoad();
+      var o = db.orders.filter(function (x) { return x.id === orderId; })[0];
+      if (!o || o.assigned_to !== db.session) return Promise.reject(new Error("K této zakázce nemáte přístup."));
+      if (o.work_status === "nova") o.work_status = "potvrzena";
+      demoSave(db); return Promise.resolve();
+    },
+    employeeStartRide: function (orderId) {
+      var db = demoLoad();
+      var o = db.orders.filter(function (x) { return x.id === orderId; })[0];
+      if (!o || o.assigned_to !== db.session) return Promise.reject(new Error("K této zakázce nemáte přístup."));
+      if (o.work_status === "hotovo") return Promise.reject(new Error("Zakázka už je hotová."));
+      // Sdílení je vždy nejvýš pro jednu zakázku řidiče – ostatní se vypnou.
+      db.orders.forEach(function (x) {
+        if (x.assigned_to === db.session && x.ride_active && x.id !== orderId) { x.ride_active = false; x.ride_ended_at = x.ride_ended_at || new Date().toISOString(); }
+      });
+      o.ride_active = true; o.ride_started_at = new Date().toISOString(); o.ride_ended_at = null;
+      if (o.work_status === "nova") o.work_status = "potvrzena";
+      demoSave(db); return Promise.resolve();
+    },
+    employeeStopRide: function (orderId) {
+      var db = demoLoad();
+      var o = db.orders.filter(function (x) { return x.id === orderId; })[0];
+      if (!o || o.assigned_to !== db.session) return Promise.reject(new Error("K této zakázce nemáte přístup."));
+      if (o.ride_active) { o.ride_active = false; o.ride_ended_at = new Date().toISOString(); }
+      demoSave(db); return Promise.resolve();
+    },
+    employeeFinishOrder: function (orderId) {
+      var db = demoLoad();
+      var o = db.orders.filter(function (x) { return x.id === orderId; })[0];
+      if (!o || o.assigned_to !== db.session) return Promise.reject(new Error("K této zakázce nemáte přístup."));
+      var pred = (db.orderPhotos || []).filter(function (p) { return p.order_id === orderId && p.kind === "pred"; }).length;
+      var po = (db.orderPhotos || []).filter(function (p) { return p.order_id === orderId && p.kind === "po"; }).length;
+      if (pred < 2 || po < 2) return Promise.reject(new Error("K dokončení zakázky chybí fotky: potřeba jsou aspoň 2 fotky PŘED zahájením práce a 2 fotky PO dokončení (teď máte před " + pred + " a po " + po + ")."));
+      o.work_status = "hotovo";
+      if (o.ride_active) { o.ride_active = false; o.ride_ended_at = new Date().toISOString(); }
+      demoSave(db); return Promise.resolve();
+    },
+    employeeAddPing: function (orderId, lat, lng, userId) {
+      var db = demoLoad();
+      var o = db.orders.filter(function (x) { return x.id === orderId; })[0];
+      if (!o || o.assigned_to !== userId || !o.ride_active) return Promise.reject(new Error("Jízda pro tuto zakázku není aktivní."));
+      db.pings.push({ id: uid("ping"), employee_id: userId, order_id: orderId, lat: lat, lng: lng, created_at: new Date().toISOString() });
+      demoSave(db); return Promise.resolve();
+    },
+    employeeAddPhoto: function (orderId, kind, dataUrl) {
+      var db = demoLoad();
+      var o = db.orders.filter(function (x) { return x.id === orderId; })[0];
+      if (!o || o.assigned_to !== db.session) return Promise.reject(new Error("K této zakázce nemáte přístup."));
+      var rec = { id: uid("photo"), order_id: orderId, uploaded_by: db.session, kind: kind, img: dataUrl, created_at: new Date().toISOString() };
+      db.orderPhotos.push(rec); demoSave(db); return Promise.resolve(rec);
+    },
+    orderPhotos: function (orderId) {
+      var db = demoLoad();
+      return Promise.resolve((db.orderPhotos || []).filter(function (p) { return p.order_id === orderId; })
+        .slice().sort(function (a, b) { return new Date(a.created_at) - new Date(b.created_at); }));
+    },
+    adminLatestPing: function (orderId) {
+      var db = demoLoad();
+      var ps = (db.pings || []).filter(function (p) { return p.order_id === orderId; });
+      return Promise.resolve(ps.length ? ps[ps.length - 1] : null);
+    },
+    adminAssignOrder: function (orderId, userId) {
+      var db = demoLoad();
+      db.orders.forEach(function (o) { if (o.id === orderId) o.assigned_to = userId || null; });
+      demoSave(db); return Promise.resolve();
+    },
+    trackByToken: function (token) {
+      var db = demoLoad();
+      var o = db.orders.filter(function (x) { return x.tracking_token === String(token || "").trim(); })[0];
+      if (!o) return Promise.resolve({ found: false });
+      var b = db.bookings.filter(function (x) { return x.order_id === o.id && x.status !== "zrusena"; })[0];
+      var out = { found: true, work_status: o.work_status || "nova", ride_active: !!o.ride_active, cancelled: o.payment_status === "zruseno",
+        booking_date: b ? b.booking_date : null, arrival_window: b ? windowOf(b) : null };
+      // Poloha se vrací JEN při aktivní jízdě – mimo ni nikdy, ani stará.
+      if (o.ride_active) {
+        var ps = (db.pings || []).filter(function (p) { return p.order_id === o.id; });
+        if (ps.length) { var last = ps[ps.length - 1]; out.lat = last.lat; out.lng = last.lng; out.ping_at = last.created_at; }
+      }
+      return Promise.resolve(out);
     }
   };
   function publicUser(u) {
     return {
       id: u.id, email: u.email, full_name: u.full_name, phone: u.phone, is_admin: !!u.is_admin,
+      role: u.role || (u.is_admin ? "admin" : "zakaznik"),
       referral_code: u.referral_code || "",
       address_street: u.address_street || "", address_city: u.address_city || "", address_zip: u.address_zip || ""
     };
   }
+  // Role účtu: admin (Milan) / zamestnanec / zakaznik. is_admin má
+  // přednost – Milan je vždy admin, i kdyby role v profilu chyběla.
+  function roleOf(u) { if (!u) return ""; if (u.is_admin) return "admin"; return u.role || "zakaznik"; }
+  function isEmployeeUser(u) { return roleOf(u) === "zamestnanec"; }
 
   var DB = DEMO ? DemoDB : {
     // Registrace: metadata (jméno, telefon, adresa) převezme trigger
@@ -1404,7 +1570,61 @@
         : sb.from("carts").delete().is("user_id", null).ilike("email", email || "");
       return q.then(function (r) { if (r.error) throw r.error; });
     },
-    adminCarts: function () { return sb.from("carts").select("*").order("updated_at", { ascending: false }).then(function (r) { return r.data || []; }); }
+    adminCarts: function () { return sb.from("carts").select("*").order("updated_at", { ascending: false }).then(function (r) { return r.data || []; }); },
+    // ---------- Zaměstnanec / řidič (ostrý režim, schema-12) ----------
+    // Stav práce a jízdy se mění jen přes RPC funkce (SECURITY
+    // DEFINER) – řidič tak nemůže sáhnout na cenu ani jiné sloupce.
+    // Pingy zapisuje přímo do location_pings (RLS pustí jen vlastní
+    // přiřazenou zakázku s aktivní jízdou). Polohy řidič nečte vůbec.
+    myAssignedOrders: function (userId) {
+      return Promise.all([
+        sb.from("orders").select("*").eq("assigned_to", userId).order("created_at", { ascending: false }).then(function (r) { return r.data || []; }),
+        sb.from("bookings").select("*").order("booking_date", { ascending: true }).then(function (r) { return r.data || []; })
+      ]).then(function (x) {
+        var ids = {}; x[0].forEach(function (o) { ids[o.id] = true; });
+        return { orders: x[0], bookings: x[1].filter(function (b) { return ids[b.order_id]; }) };
+      });
+    },
+    employeeConfirmOrder: function (orderId) { return sb.rpc("employee_confirm_order", { p_order_id: orderId }).then(function (r) { if (r.error) throw r.error; }); },
+    employeeStartRide: function (orderId) { return sb.rpc("employee_start_ride", { p_order_id: orderId }).then(function (r) { if (r.error) throw r.error; }); },
+    employeeStopRide: function (orderId) { return sb.rpc("employee_stop_ride", { p_order_id: orderId }).then(function (r) { if (r.error) throw r.error; }); },
+    employeeFinishOrder: function (orderId) { return sb.rpc("employee_finish_order", { p_order_id: orderId }).then(function (r) { if (r.error) throw r.error; }); },
+    employeeAddPing: function (orderId, lat, lng, userId) {
+      return sb.from("location_pings").insert({ employee_id: userId, order_id: orderId, lat: lat, lng: lng })
+        .then(function (r) { if (r.error) throw r.error; });
+    },
+    employeeAddPhoto: function (orderId, kind, file) {
+      return sb.auth.getUser().then(function (u) {
+        var path = orderId + "/" + uid("photo") + "-" + kind + ".jpg";
+        return sb.storage.from("order-photos").upload(path, file, { upsert: false }).then(function (r) {
+          if (r.error) throw r.error;
+          return sb.from("order_photos").insert({ order_id: orderId, uploaded_by: u.data.user.id, kind: kind, storage_path: path })
+            .then(function (ins) { if (ins.error) throw ins.error; });
+        });
+      });
+    },
+    orderPhotos: function (orderId) {
+      return sb.from("order_photos").select("*").eq("order_id", orderId).order("created_at", { ascending: true }).then(function (r) {
+        var rows = r.data || [];
+        return Promise.all(rows.map(function (row) {
+          return sb.storage.from("order-photos").createSignedUrl(row.storage_path, 3600)
+            .then(function (s) { return { id: row.id, order_id: row.order_id, kind: row.kind, img: (s.data && s.data.signedUrl) || "", created_at: row.created_at }; })
+            .catch(function () { return { id: row.id, order_id: row.order_id, kind: row.kind, img: "", created_at: row.created_at }; });
+        }));
+      });
+    },
+    adminLatestPing: function (orderId) {
+      return sb.from("location_pings").select("*").eq("order_id", orderId).order("created_at", { ascending: false }).limit(1)
+        .then(function (r) { return (r.data && r.data[0]) || null; });
+    },
+    adminAssignOrder: function (orderId, userId) {
+      return sb.from("orders").update({ assigned_to: userId || null }).eq("id", orderId).then(function (r) { if (r.error) throw r.error; });
+    },
+    // Jediná veřejná cesta k poloze: RPC track_order(token) – vrací
+    // poslední polohu jen při aktivní jízdě dané zakázky.
+    trackByToken: function (token) {
+      return sb.rpc("track_order", { p_token: String(token || "").trim() }).then(function (r) { return r.data || { found: false }; });
+    }
   };
 
   // =====================================================================
@@ -2189,6 +2409,9 @@
   function renderProfile() {
     var sec = $("muj-ucet"); if (!sec) return;
     if (!state.user) { sec.style.display = "none"; return; }
+    // Zaměstnanec není zákazník – zákaznický profil se mu neukazuje,
+    // má vlastní sekci „Moje zakázky" (renderEmployee).
+    if (isEmployeeUser(state.user)) { sec.style.display = "none"; return; }
     sec.style.display = "";
     $("profName").textContent = state.user.full_name || state.user.email;
     // Vlastní kód doporučení (ke zkopírování a poslání známým).
@@ -2249,6 +2472,268 @@
     }).catch(function () {});
   }
 
+  // =====================================================================
+  // Zaměstnanec / řidič: moje zakázky, jízda „Jsem na cestě", fotky
+  // před/po a dokončení. Stejné ovládání používá zaměstnanec ve své
+  // sekci i Milan v administraci u zakázek přiřazených jemu samotnému.
+  //
+  // PRAVIDLA (Milan 20. 12. 2026): sdílení polohy se zapíná ručně
+  // tlačítkem „Jsem na cestě" vždy jen pro JEDNU konkrétní zakázku.
+  // Polohu pak vidí jen zákazník této zakázky přes svůj sledovací
+  // odkaz (a u zaměstnance navíc Milan v administraci). Po ukončení
+  // jízdy / dokončení zakázky se sdílení samo vypne – další zákazník
+  // neuvidí nic, dokud řidič u jeho zakázky znovu neklepne.
+  // Zaměstnanec polohu nikoho nevidí (ani Milanovu, ani svou zpětně).
+  // =====================================================================
+  var WORK_STATUS_LABELS = { nova: "Nová – čeká na potvrzení", potvrzena: "Potvrzená", hotovo: "Hotovo" };
+
+  function driverErr(e) { alert("Nepodařilo se: " + (e && e.message ? e.message : e)); }
+  function photoCounts(photos) {
+    var c = { pred: 0, po: 0 };
+    (photos || []).forEach(function (p) { if (p.kind === "pred") c.pred++; else if (p.kind === "po") c.po++; });
+    return c;
+  }
+
+  function driverControlsHtml(o, photos) {
+    var c = photoCounts(photos);
+    var canFinish = o.work_status !== "hotovo" && c.pred >= 2 && c.po >= 2;
+    var h = "<div class=\"emp-actions\">";
+    if (o.work_status === "nova") h += "<button type=\"button\" class=\"mini-btn\" data-emp-confirm=\"" + o.id + "\">Potvrdit zakázku</button> ";
+    if (o.work_status !== "hotovo") {
+      if (o.ride_active) h += "<span class=\"ride-status on\">● Sdílím polohu – jsem na cestě</span> <button type=\"button\" class=\"mini-btn\" data-emp-stop=\"" + o.id + "\">Ukončit jízdu</button>";
+      else h += "<button type=\"button\" class=\"mini-btn\" data-emp-start=\"" + o.id + "\">Jsem na cestě</button>";
+    } else if (o.ride_active) {
+      h += "<span class=\"ride-status on\">● Sdílím polohu</span>";
+    }
+    h += "</div>";
+    h += "<div class=\"photo-block\">";
+    ["pred", "po"].forEach(function (kind) {
+      var list = (photos || []).filter(function (p) { return p.kind === kind; });
+      h += "<h4>Fotky " + (kind === "pred" ? "PŘED zahájením" : "PO dokončení") + " – " + list.length + "/2</h4>";
+      h += "<div class=\"photo-thumbs\">" + (list.length ? list.map(function (p) { return "<img data-photo-kind=\"" + kind + "\" src=\"" + esc(p.img) + "\" alt=\"Fotka " + (kind === "pred" ? "před" : "po") + " u zakázky\">"; }).join("") : "<span class=\"photo-empty\">Zatím žádné fotky.</span>") + "</div>";
+      if (o.work_status !== "hotovo") h += "<label class=\"mini-btn photo-add\">+ Přidat fotku " + (kind === "pred" ? "před" : "po") + "<input type=\"file\" accept=\"image/*\" multiple data-photo-input=\"" + kind + "\" data-photo-order=\"" + o.id + "\" hidden></label>";
+    });
+    h += "<p class=\"photo-hint\">" + (o.work_status === "hotovo"
+      ? "Zakázka je dokončená, sdílení polohy je vypnuté."
+      : (canFinish
+        ? "Fotky jsou kompletní – zakázku můžete označit jako hotovou."
+        : "K dokončení zakázky potřebujete aspoň 2 fotky před a 2 fotky po (teď máte před " + c.pred + " a po " + c.po + ").")) + "</p>";
+    h += "<div class=\"emp-actions\"><button type=\"button\" class=\"mini-btn\" data-emp-finish=\"" + o.id + "\"" + (canFinish ? "" : " disabled") + ">Hotovo – dokončit zakázku</button></div>";
+    h += "</div>";
+    return h;
+  }
+
+  function bindDriverControls(root) {
+    if (!root) return;
+    root.querySelectorAll("[data-emp-confirm]").forEach(function (b) { b.addEventListener("click", function () { DB.employeeConfirmOrder(b.getAttribute("data-emp-confirm")).then(function () { refreshAll(); }).catch(driverErr); }); });
+    root.querySelectorAll("[data-emp-start]").forEach(function (b) { b.addEventListener("click", function () { startRide(b.getAttribute("data-emp-start")); }); });
+    root.querySelectorAll("[data-emp-stop]").forEach(function (b) { b.addEventListener("click", function () { stopRide(b.getAttribute("data-emp-stop")); }); });
+    root.querySelectorAll("[data-emp-finish]").forEach(function (b) { b.addEventListener("click", function () { finishOrder(b.getAttribute("data-emp-finish")); }); });
+    root.querySelectorAll("[data-photo-input]").forEach(function (inp) { inp.addEventListener("change", function () { if (inp.files && inp.files.length) processPhotoFiles(inp.getAttribute("data-photo-order"), inp.getAttribute("data-photo-input"), inp.files); }); });
+  }
+
+  // Nahrání fotek: v ukázkovém režimu se soubor přečte jako data URL
+  // (náhled i uložení v ukázkové DB – URL.createObjectURL by po
+  // obnovení stránky neplatila), v ostrém jde skutečný soubor do
+  // Storage bucketu 'order-photos' přes DB.employeeAddPhoto.
+  function processPhotoFiles(orderId, kind, files) {
+    var list = Array.prototype.slice.call(files || []);
+    if (!list.length) return Promise.resolve();
+    var chain = Promise.resolve();
+    list.forEach(function (f) {
+      chain = chain.then(function () {
+        if (DEMO) {
+          return new Promise(function (res, rej) {
+            var reader = new FileReader();
+            reader.onload = function () { res(String(reader.result)); };
+            reader.onerror = function () { rej(new Error("Fotku se nepodařilo načíst.")); };
+            reader.readAsDataURL(f);
+          }).then(function (dataUrl) { return DB.employeeAddPhoto(orderId, kind, dataUrl); });
+        }
+        return DB.employeeAddPhoto(orderId, kind, f);
+      });
+    });
+    return chain.then(function () { refreshAll(); }).catch(driverErr);
+  }
+  window.MKPhotos = { handle: processPhotoFiles };
+
+  // ---------- Jízda: odesílání polohy ----------
+  // Poloha se posílá JEN při aktivní jízdě konkrétní zakázky a jen
+  // dokud je aplikace otevřená (omezení prohlížeče/PWA). V ukázkovém
+  // režimu se poloha simuluje pohybem po přímce napříč Brnem.
+  var rideWatch = { orderId: null, watchId: null, timer: null, lastPing: 0, simT: 0 };
+  var RIDE_SIM_FROM = { lat: 49.1725, lng: 16.5755 };
+  var RIDE_SIM_TO = { lat: 49.2125, lng: 16.6455 };
+  function stopRideWatch() {
+    if (rideWatch.watchId != null && navigator.geolocation && navigator.geolocation.clearWatch) { try { navigator.geolocation.clearWatch(rideWatch.watchId); } catch (e) {} }
+    if (rideWatch.timer) clearInterval(rideWatch.timer);
+    rideWatch.watchId = null; rideWatch.timer = null; rideWatch.orderId = null;
+  }
+  function pushPing(orderId, lat, lng) {
+    if (!state.user) return;
+    DB.employeeAddPing(orderId, lat, lng, state.user.id).then(function () { refreshTracking(false); }).catch(function () {});
+  }
+  function startRide(orderId) {
+    DB.employeeStartRide(orderId).then(function () {
+      stopRideWatch();
+      rideWatch.orderId = orderId; rideWatch.simT = 0; rideWatch.lastPing = 0;
+      if (DEMO) {
+        var step = function () {
+          rideWatch.simT = Math.min(1, rideWatch.simT + 0.1);
+          pushPing(orderId,
+            RIDE_SIM_FROM.lat + (RIDE_SIM_TO.lat - RIDE_SIM_FROM.lat) * rideWatch.simT,
+            RIDE_SIM_FROM.lng + (RIDE_SIM_TO.lng - RIDE_SIM_FROM.lng) * rideWatch.simT);
+        };
+        step();
+        rideWatch.timer = setInterval(step, 2000);
+      } else if (navigator.geolocation) {
+        var onPos = function (pos) {
+          var now = Date.now();
+          if (now - rideWatch.lastPing < 8000) return; // nejvýš 1 ping za 8 s
+          rideWatch.lastPing = now;
+          pushPing(orderId, pos.coords.latitude, pos.coords.longitude);
+        };
+        navigator.geolocation.getCurrentPosition(onPos, function () {}, { enableHighAccuracy: true });
+        rideWatch.watchId = navigator.geolocation.watchPosition(onPos, function () {}, { enableHighAccuracy: true, maximumAge: 10000 });
+      } else {
+        alert("Telefon neposkytuje polohu (GPS), sdílení polohy nejde zapnout.");
+      }
+      refreshAll();
+    }).catch(driverErr);
+  }
+  function stopRide(orderId) {
+    if (rideWatch.orderId === orderId) stopRideWatch();
+    DB.employeeStopRide(orderId).then(function () { refreshAll(); refreshTracking(false); }).catch(driverErr);
+  }
+  function finishOrder(orderId) {
+    DB.employeeFinishOrder(orderId).then(function () {
+      if (rideWatch.orderId === orderId) stopRideWatch();
+      alert("Zakázka je označená jako hotová. Sdílení polohy se vypnulo.");
+      refreshAll(); refreshTracking(false);
+    }).catch(driverErr);
+  }
+
+  // ---------- Pohled zaměstnance ----------
+  function empOrderCardHtml(o, b, photos) {
+    var h = "<div class=\"emp-card\">";
+    h += "<h3>" + esc(o.customer_name || "Zákazník") + "</h3>";
+    h += "<div class=\"emp-meta\">";
+    if (b) h += "<div><span>Termín:</span> <b>" + fmtDate(b.booking_date) + "</b> · předpokládaný příjezd " + esc(windowOf(b)) + "</div>";
+    h += "<div><span>Adresa:</span> " + esc(o.customer_address || "—") + (o.floor ? " · patro " + esc(o.floor) : "") + (o.elevator === true ? " · výtah: ano" : (o.elevator === false ? " · výtah: ne" : "")) + "</div>";
+    if (o.customer_phone) h += "<div><span>Telefon:</span> <a href=\"tel:" + esc(String(o.customer_phone).replace(/\s/g, "")) + "\">" + esc(o.customer_phone) + "</a></div>";
+    h += "<div><span>Služby:</span> " + esc((o.items || []).map(function (i) { return i.qty + "× " + i.name; }).join(", ")) + "</div>";
+    if (o.note) h += "<div><span>Poznámka:</span> " + esc(o.note) + "</div>";
+    h += "<div><span>Stav práce:</span> <b>" + esc(WORK_STATUS_LABELS[o.work_status] || o.work_status || "Nová") + "</b></div>";
+    h += "</div>";
+    h += driverControlsHtml(o, photos || []);
+    h += "</div>";
+    return h;
+  }
+  function renderEmployee() {
+    var sec = $("zamestnanec"); if (!sec) return;
+    if (!state.user || !isEmployeeUser(state.user)) { sec.style.display = "none"; return; }
+    sec.style.display = "";
+    DB.myAssignedOrders(state.user.id).then(function (res) {
+      var wrap = $("empOrders"); if (!wrap) return;
+      var byOrder = {};
+      res.bookings.forEach(function (b) { if (b.order_id) byOrder[b.order_id] = b; });
+      if (!res.orders.length) { wrap.innerHTML = "<p style=\"color:var(--muted)\">Zatím nemáte přiřazenou žádnou zakázku.</p>"; return; }
+      Promise.all(res.orders.map(function (o) { return DB.orderPhotos(o.id).catch(function () { return []; }); })).then(function (allPhotos) {
+        wrap.innerHTML = res.orders.map(function (o, i) { return empOrderCardHtml(o, byOrder[o.id], allPhotos[i]); }).join("");
+        bindDriverControls(wrap);
+      });
+    }).catch(function () {});
+  }
+
+  // ---------- Mapa (Leaflet / OpenStreetMap, bez API klíčů) ----------
+  function showOnMap(elId, lat, lng, holder) {
+    var el = $(elId); if (!el || !window.L) return;
+    if (!holder.map) {
+      holder.map = window.L.map(elId).setView([lat, lng], 14);
+      window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(holder.map);
+      holder.marker = window.L.marker([lat, lng]).addTo(holder.map);
+    } else {
+      holder.marker.setLatLng([lat, lng]);
+      holder.map.setView([lat, lng]);
+      setTimeout(function () { if (holder.map) holder.map.invalidateSize(); }, 80);
+    }
+  }
+
+  // ---------- Sledovací stránka pro zákazníka (?sledovat=<token>) ----------
+  // Bez přihlášení; platný je jen token konkrétní zakázky. Poloha se
+  // ukazuje JEN při aktivní jízdě této zakázky – jinak stránka říká
+  // „Zatím nejsme na cestě" a žádnou polohu (ani starou) neukáže.
+  var trackState = { token: null, timer: null, map: null, marker: null };
+  function openTracking(token) {
+    var sec = $("sledovani"); if (!sec) return;
+    sec.style.display = "";
+    trackState.token = String(token || "").trim();
+    refreshTracking(true);
+    if (trackState.timer) clearInterval(trackState.timer);
+    trackState.timer = setInterval(function () { refreshTracking(false); }, 15000);
+    sec.scrollIntoView({ behavior: "smooth" });
+  }
+  function refreshTracking(first) {
+    if (!trackState.token) return;
+    DB.trackByToken(trackState.token).then(function (r) {
+      var st = $("trackStatus"), pos = $("trackPos"), wrap = $("trackMapWrap");
+      if (!st) return;
+      if (!r || !r.found) {
+        st.textContent = "Tento odkaz není platný. Zkontrolujte prosím odkaz, který jsme vám poslali, nebo nám zavolejte na 792 256 515.";
+        if (pos) pos.textContent = "";
+        if (wrap) wrap.style.display = "none";
+        if (trackState.timer) { clearInterval(trackState.timer); trackState.timer = null; }
+        return;
+      }
+      var when = r.booking_date ? (" Příjezd je naplánovaný na " + fmtDate(r.booking_date) + (r.arrival_window ? ", okno " + esc(r.arrival_window) : "") + ".") : "";
+      if (r.cancelled) {
+        st.textContent = "Tato zakázka byla zrušena. Kdybyste potřebovali nový termín, zavolejte nám prosím.";
+        if (pos) pos.textContent = ""; if (wrap) wrap.style.display = "none";
+      } else if (r.work_status === "hotovo") {
+        st.textContent = "Hotovo – čištění je dokončené. Děkujeme a těšíme se na příště!";
+        if (pos) pos.textContent = ""; if (wrap) wrap.style.display = "none";
+      } else if (r.ride_active && r.lat != null && r.lng != null) {
+        st.textContent = "Jsme na cestě k vám." + when;
+        if (wrap) wrap.style.display = "";
+        if (pos) pos.textContent = "Pracovník je na cestě právě k vám. Poslední poloha: " + fmtDateTime(r.ping_at) + ".";
+        showOnMap("trackMap", r.lat, r.lng, trackState);
+      } else if (r.ride_active) {
+        st.textContent = "Jsme na cestě k vám – poloha se tu za chvíli objeví." + when;
+        if (pos) pos.textContent = ""; if (wrap) wrap.style.display = "none";
+      } else {
+        st.textContent = "Zatím nejsme na cestě." + when + " Jakmile k vám vyrazíme, uvidíte tu naši polohu na mapě.";
+        if (pos) pos.textContent = ""; if (wrap) wrap.style.display = "none";
+      }
+    }).catch(function () {});
+  }
+  window.MKTracking = { open: openTracking, refresh: function () { refreshTracking(false); } };
+  // Přímý vstup na DB akci dokončení (testy ověřují tvrdé odmítnutí
+  // bez 2+2 fotek i tam, kde je tlačítko v UI blokované).
+  window.MKDriver = { finish: function (orderId) { return DB.employeeFinishOrder(orderId); } };
+
+  // ---------- Admin: „Kde je" – mapa s poslední polohou pracovníka ----------
+  var adminMapState = { orderId: null, timer: null, map: null, marker: null };
+  function openAdminMap(orderId) {
+    var m = $("mapModal"); if (m) m.style.display = "flex";
+    adminMapState.orderId = orderId;
+    var load = function () {
+      DB.adminLatestPing(orderId).then(function (p) {
+        var info = $("mapModalInfo");
+        if (!p) { if (info) info.textContent = "Zatím žádná poloha – jízda buď neběží, nebo telefon ještě nic neposlal."; return; }
+        if (info) info.textContent = "Poslední poloha pracovníka: " + fmtDateTime(p.created_at) + " (" + Number(p.lat).toFixed(5) + ", " + Number(p.lng).toFixed(5) + "). Obnovuje se každých 15 sekund.";
+        showOnMap("adminMap", p.lat, p.lng, adminMapState);
+      }).catch(function () {});
+    };
+    load();
+    if (adminMapState.timer) clearInterval(adminMapState.timer);
+    adminMapState.timer = setInterval(load, 15000);
+  }
+  function closeAdminMap() {
+    var m = $("mapModal"); if (m) m.style.display = "none";
+    if (adminMapState.timer) { clearInterval(adminMapState.timer); adminMapState.timer = null; }
+    adminMapState.orderId = null;
+  }
+
   // ---------- Administrace (jen is_admin) ----------
   function renderAdmin() {
     var sec = $("administrace"); if (!sec) return;
@@ -2270,7 +2755,7 @@
         adminInvoicesCache = invoices || [];
         renderAdminInvoices();
         var invByOrder = {}; (invoices || []).forEach(function (i) { (invByOrder[i.order_id] = invByOrder[i.order_id] || []).push(i); });
-        $("adminOrders").innerHTML = r.orders.length ? r.orders.map(function (o) { return "<li>" + fmtDate(o.created_at) + " – " + esc(names[o.user_id] || "?") + " · " + esc(CREDIT_RULES.CHANNEL_LABELS[o.channel] || o.channel) + " · " + fmt(o.total_czk) + (o.credit_used_czk ? " · kredit −" + fmt(o.credit_used_czk) : "") + " · " + esc(ORDER_STATUS_LABELS[o.payment_status] || o.payment_status) + payMethodNote(o) + orderBreakdownHtml(o) + "<div style=\"margin:4px 0\"><b>Příplatky na místě:</b> <input type=\"text\" data-extra-desc=\"" + o.id + "\" placeholder=\"Popis (např. silné znečištění)\" style=\"max-width:220px\"> <input type=\"number\" min=\"1\" step=\"1\" data-extra-amount=\"" + o.id + "\" placeholder=\"Kč\" style=\"width:90px\"> <button type=\"button\" class=\"mini-btn\" data-extra-add=\"" + o.id + "\">Přidat příplatek</button></div>" + invoiceHtml(o, invByOrder[o.id]) + orderAdminActionsHtml(o) + "<label class=\"steam-line\"><input type=\"checkbox\" data-steamfree=\"" + o.id + "\"" + (o.steam_free_applied ? " checked" : "") + "><span>Pára zdarma využita (zákazníkovi se do úspor připočte " + fmt(STEAM_FREE_CZK) + ")</span></label></li>"; }).join("") : "<li>Zatím žádné objednávky.</li>";
+        $("adminOrders").innerHTML = r.orders.length ? r.orders.map(function (o) { return "<li>" + fmtDate(o.created_at) + " – " + esc(names[o.user_id] || "?") + " · " + esc(CREDIT_RULES.CHANNEL_LABELS[o.channel] || o.channel) + " · " + fmt(o.total_czk) + (o.credit_used_czk ? " · kredit −" + fmt(o.credit_used_czk) : "") + " · " + esc(ORDER_STATUS_LABELS[o.payment_status] || o.payment_status) + payMethodNote(o) + orderBreakdownHtml(o) + adminOrderExtraHtml(o, state.profiles) + "<div style=\"margin:4px 0\"><b>Příplatky na místě:</b> <input type=\"text\" data-extra-desc=\"" + o.id + "\" placeholder=\"Popis (např. silné znečištění)\" style=\"max-width:220px\"> <input type=\"number\" min=\"1\" step=\"1\" data-extra-amount=\"" + o.id + "\" placeholder=\"Kč\" style=\"width:90px\"> <button type=\"button\" class=\"mini-btn\" data-extra-add=\"" + o.id + "\">Přidat příplatek</button></div>" + invoiceHtml(o, invByOrder[o.id]) + orderAdminActionsHtml(o) + "<label class=\"steam-line\"><input type=\"checkbox\" data-steamfree=\"" + o.id + "\"" + (o.steam_free_applied ? " checked" : "") + "><span>Pára zdarma využita (zákazníkovi se do úspor připočte " + fmt(STEAM_FREE_CZK) + ")</span></label></li>"; }).join("") : "<li>Zatím žádné objednávky.</li>";
         document.querySelectorAll("[data-steamfree]").forEach(function (cb) {
           cb.addEventListener("change", function () { DB.adminSetSteamFree(cb.dataset.steamfree, cb.checked).then(refreshAll).catch(function (e) { alert("Nepodařilo se uložit: " + e.message); }); });
         });
@@ -2308,6 +2793,36 @@
             if (!window.confirm("Opravdu zrušit tuto objednávku? Uplatněný kredit i dárkový poukaz se zákazníkovi vrátí a rezervace se zruší.")) return;
             DB.adminCancelOrder(btn.getAttribute("data-order-cancel")).then(refreshAll).catch(function (e) { alert("Objednávku se nepodařilo zrušit: " + e.message); });
           });
+        });
+        // Řidič zakázky (schema-12): přiřazení, kopírování sledovacího
+        // odkazu, mapa „Kde je" a doplnění fotek + vlastního řidičského
+        // ovládání Milana u jeho zakázek.
+        document.querySelectorAll("[data-assign]").forEach(function (sel) {
+          sel.addEventListener("change", function () { DB.adminAssignOrder(sel.getAttribute("data-assign"), sel.value || null).then(refreshAll).catch(function (e) { alert("Přiřazení se nepodařilo uložit: " + e.message); }); });
+        });
+        document.querySelectorAll("[data-track-copy]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var url = "https://mkfresh.cz/?sledovat=" + btn.getAttribute("data-track-copy");
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).catch(function () {});
+            alert("Odkaz pro zákazníka: " + url);
+          });
+        });
+        document.querySelectorAll("[data-emp-map]").forEach(function (btn) {
+          btn.addEventListener("click", function () { openAdminMap(btn.getAttribute("data-emp-map")); });
+        });
+        r.orders.forEach(function (o) {
+          DB.orderPhotos(o.id).then(function (photos) {
+            var z = document.querySelector("[data-adminphotos=\"" + o.id + "\"]");
+            if (z && photos.length) z.innerHTML = "<div style=\"margin:4px 0\"><b>Fotky před/po:</b></div><div class=\"photo-thumbs\">" + photos.map(function (p) { return "<img data-photo-kind=\"" + p.kind + "\" src=\"" + esc(p.img) + "\" alt=\"Fotka " + (p.kind === "pred" ? "před" : "po") + " u zakázky\" title=\"" + (p.kind === "pred" ? "Před" : "Po") + "\">"; }).join("") + "</div>";
+            var dz = document.querySelector("[data-driverzone-admin=\"" + o.id + "\"]");
+            if (dz) { dz.innerHTML = driverControlsHtml(o, photos); bindDriverControls(dz); }
+          }).catch(function () {});
+          if (o.ride_active) {
+            DB.adminLatestPing(o.id).then(function (p) {
+              var s = document.querySelector("[data-lastping=\"" + o.id + "\"]");
+              if (s && p) s.textContent = "poslední poloha " + fmtDateTime(p.created_at);
+            }).catch(function () {});
+          }
         });
       }).catch(function () {});
       // Screenshoty recenzí k ověření (jeden pohled: kdo, kdy, náhled, stav).
@@ -2478,11 +2993,11 @@
       state.user = u;
       var btn = $("accountBtn");
       if (btn) btn.textContent = u ? ("Můj účet · " + (u.full_name ? u.full_name.split(" ")[0] : u.email)) : "Přihlásit se";
-      if (!u) { state.ledger = []; state.balance = 0; renderProfile(); renderAdmin(); renderCart(); refreshSteamFree(); return null; }
+      if (!u) { state.ledger = []; state.balance = 0; renderProfile(); renderAdmin(); renderEmployee(); renderCart(); refreshSteamFree(); return null; }
       return DB.myLedger(u.id).then(function (ledger) {
         state.ledger = ledger; state.balance = creditBalance(ledger);
         prefillCalcFromProfile(); // jméno/adresa/telefon z profilu do kalkulačky
-        renderProfile(); renderAdmin(); renderCart(); refreshSteamFree();
+        renderProfile(); renderAdmin(); renderEmployee(); renderCart(); refreshSteamFree();
       });
     }).catch(function () {});
   }
@@ -2492,7 +3007,7 @@
     if (DEMO) { ["demoBanner", "demoHint"].forEach(function (id) { var b = $(id); if (b) b.style.display = "block"; }); }
     renderTimeOptions();
     var btn = $("accountBtn");
-    if (btn) btn.addEventListener("click", function () { if (state.user) { $("muj-ucet").scrollIntoView({ behavior: "smooth" }); } else openAuth(); });
+    if (btn) btn.addEventListener("click", function () { if (state.user) { var t = isEmployeeUser(state.user) ? $("zamestnanec") : $("muj-ucet"); if (t) t.scrollIntoView({ behavior: "smooth" }); } else openAuth(); });
     // Ukazatel košíku v hlavičce: klik otevře panel košíku (přehled
     // položek, změna množství, odebrání). Zavření panelu položky
     // nemaže – košík je uložený v prohlížeči i v databázi.
@@ -2578,6 +3093,21 @@
       }).catch(function (e) { authError(e.message); });
     });
     var logout = $("logoutBtn"); if (logout) logout.addEventListener("click", function () { DB.signOut().then(refreshAll); });
+    var empLogout = $("empLogoutBtn"); if (empLogout) empLogout.addEventListener("click", function () { DB.signOut().then(refreshAll); });
+    var mapClose = $("mapModalClose"); if (mapClose) mapClose.addEventListener("click", closeAdminMap);
+    var mapModal = $("mapModal"); if (mapModal) mapModal.addEventListener("click", function (e) { if (e.target === mapModal) closeAdminMap(); });
+    // PWA: registrace service workeru (instalace „Přidat na plochu").
+    // Běží jen v prohlížeči, který SW umí; jinde se tiše přeskočí.
+    window.__mkfPwa = { supported: ("serviceWorker" in navigator), attempted: true };
+    if (window.__mkfPwa.supported) {
+      try { navigator.serviceWorker.register("sw.js").catch(function () {}); } catch (e) {}
+    }
+    // Sledovací odkaz zákazníka: ?sledovat=<token> otevře sledovací
+    // sekci (funguje i bez přihlášení, v obou režimech).
+    try {
+      var trackParam = new URLSearchParams(window.location.search).get("sledovat");
+      if (trackParam) openTracking(trackParam);
+    } catch (e) {}
     var chk = $("useCredit"), amt = $("creditAmount");
     if (chk) chk.addEventListener("change", renderCart);
     if (amt) amt.addEventListener("input", renderCart);
