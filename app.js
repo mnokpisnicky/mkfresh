@@ -13,6 +13,20 @@
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   }
 
+  // Hlavičky pro volání platební funkce (Supabase Edge Functions):
+  // brána vyžaduje Authorization: Bearer <anon klíč> a hlavičku
+  // apikey, jinak volání odmítne (UNAUTHORIZED_NO_AUTH_HEADER)
+  // a web ukáže „Platební brána nevrátila adresu“.
+  function stripeFnHeaders() {
+    var h = { "Content-Type": "application/json" };
+    if (typeof SUPABASE_ANON_KEY !== "undefined" && SUPABASE_ANON_KEY) {
+      h["Authorization"] = "Bearer " + SUPABASE_ANON_KEY;
+      h["apikey"] = SUPABASE_ANON_KEY;
+    }
+    return h;
+  }
+  window.mkfStripeFnHeaders = stripeFnHeaders;
+
   // ---------- Pravidla kreditu (jediné místo, odkud se berou) ----------
   var CREDIT_RULES = {
     REWARD_CZK: 200,              // odměna za doporučení + recenzi (oběma)
@@ -51,7 +65,7 @@
     REASON_LABELS: {
       doporuceni: "Odměna za doporučení + recenzi na Firmy.cz",
       uplatneni: "Uplatnění kreditu u objednávky",
-      rucni_pripis: "Připsáno Milanem",
+      rucni_pripis: "Připsáno ručně",
       oprava: "Oprava záznamu",
       welcome: "Uvítací kredit po registraci",
       poukaz_rozdavaci: "Kredit z rozdávacího poukazu"
@@ -215,7 +229,7 @@
   // ---------- Úspory zákazníka (počítadlo v profilu) ----------
   // Hodnota parní dezinfekce zdarma dle ceníku – konstanta v config.js.
   var STEAM_FREE_CZK = (typeof STEAM_FREE_VALUE_CZK !== "undefined") ? STEAM_FREE_VALUE_CZK : 400;
-  var ORDER_STATUS_LABELS = { ceka_na_platbu: "Čeká na platbu", zaplaceno: "Zaplaceno", po_praci: "Platba po dokončení práce", zapsano_milanem: "Zapsáno Milanem", zruseno: "Zrušeno" };
+  var ORDER_STATUS_LABELS = { ceka_na_platbu: "Čeká na platbu", zaplaceno: "Zaplaceno", po_praci: "Platba po dokončení práce", zapsano_milanem: "Zapsáno ručně", zruseno: "Zrušeno" };
   // ---------- Volba způsobu platby (Milan 20. 12. 2026) ----------
   // Zákazník si v košíku sám vybere: 'predem' = platba předem kartou
   // (Stripe Checkout, termín má jistý; payment_status ceka_na_platbu →
@@ -230,7 +244,7 @@
   }
   function payConfirmText(method) {
     return method === "po_praci"
-      ? " Zvolili jste platbu po dokončení práce – zaplatíte až po vyčištění u vás doma."
+      ? " Zvolili jste platbu po práci – zaplatíte až po dokončení práce."
       : " Zvolili jste platbu předem kartou – termín máte jistý.";
   }
   // Poznámka do administrace: u webové objednávky musí být vidět, jaký
@@ -260,6 +274,8 @@
     (o.extras || []).forEach(function (x) {
       h += "<div>Příplatek na místě – " + esc(x.desc) + ": <b>+" + fmt(x.amount_czk) + "</b> <button type=\"button\" data-extra-remove=\"" + o.id + ":" + x.id + "\" title=\"Odebrat příplatek\">×</button></div>";
     });
+    if (o.floor) h += "<div>Patro: <b>" + esc(o.floor) + "</b></div>";
+    if (o.elevator === true || o.elevator === false) h += "<div>Výtah: <b>" + (o.elevator ? "ano" : "ne") + "</b></div>";
     h += "<div style=\"font-size:15.5px\">K zaplacení: <b>" + fmt(due + orderExtrasTotal(o)) + "</b></div></div>";
     return h;
   }
@@ -607,6 +623,15 @@
     },
     myLedger: function (userId) { var db = demoLoad(); return Promise.resolve(db.ledger.filter(function (e) { return e.user_id === userId; })); },
     myReferralCount: function (userId) { var db = demoLoad(); return Promise.resolve(db.referrals.filter(function (r) { return r.referrer_id === userId && r.status === "credited"; }).length); },
+    // Nevyužitý nárok na parní dezinfekci zdarma z odměny za doporučení:
+    // připsané odměny (steam_free) pro obě strany mínus objednávky,
+    // kde už byla pára zdarma využita (steam_free_applied).
+    mySteamFreeAvailable: function (userId) {
+      var db = demoLoad();
+      var entitled = db.referrals.filter(function (r) { return (r.referrer_id === userId || r.referred_id === userId) && r.status === "credited" && r.steam_free; }).length;
+      var used = db.orders.filter(function (o) { return o.user_id === userId && o.steam_free_applied; }).length;
+      return Promise.resolve(entitled > used);
+    },
     myOrders: function (userId) { var db = demoLoad(); return Promise.resolve(db.orders.filter(function (o) { return o.user_id === userId; })); },
     myBookings: function (userId) { var db = demoLoad(); return Promise.resolve(db.bookings.filter(function (b) { return b.user_id === userId; })); },
     blockedDates: function () { var db = demoLoad(); return Promise.resolve(db.blocked.slice()); },
@@ -1000,6 +1025,14 @@
     },
     myLedger: function (userId) { return sb.from("credit_ledger").select("*").eq("user_id", userId).order("created_at", { ascending: false }).then(function (r) { return r.data || []; }); },
     myReferralCount: function (userId) { return sb.from("referrals").select("id", { count: "exact", head: true }).eq("referrer_id", userId).eq("status", "credited").then(function (r) { return r.count || 0; }); },
+    mySteamFreeAvailable: function (userId) {
+      function cnt(q) { return q.then(function (r) { return r.count || 0; }); }
+      return Promise.all([
+        cnt(sb.from("referrals").select("id", { count: "exact", head: true }).eq("referrer_id", userId).eq("status", "credited").eq("steam_free", true)),
+        cnt(sb.from("referrals").select("id", { count: "exact", head: true }).eq("referred_id", userId).eq("status", "credited").eq("steam_free", true)),
+        cnt(sb.from("orders").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("steam_free_applied", true))
+      ]).then(function (rs) { return (rs[0] + rs[1]) > rs[2]; });
+    },
     myOrders: function (userId) { return sb.from("orders").select("*").eq("user_id", userId).order("created_at", { ascending: false }).then(function (r) { return r.data || []; }); },
     myBookings: function (userId) { return sb.from("bookings").select("*").eq("user_id", userId).order("booking_date", { ascending: true }).then(function (r) { return r.data || []; }); },
     blockedDates: function () { return sb.from("blocked_dates").select("*").order("date").then(function (r) { return r.data || []; }); },
@@ -1029,7 +1062,7 @@
       if (!STRIPE_CHECKOUT_ENDPOINT) return Promise.reject(new Error("Chybí adresa platební funkce (STRIPE_CHECKOUT_ENDPOINT)."));
       return fetch(STRIPE_CHECKOUT_ENDPOINT, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: stripeFnHeaders(),
         body: JSON.stringify({ voucher_purchase: { value_czk: data.value_czk, buyer_email: data.buyer_email, buyer_name: data.buyer_name || null } })
       }).then(function (r) { return r.json(); }).then(function (res) {
         if (res && res.url) { window.location.href = res.url; return { pending: true }; }
@@ -1053,7 +1086,7 @@
           payment_status: order.payment_status,
           customer_name: order.customer_name, customer_address: order.customer_address,
           customer_phone: order.customer_phone, note: order.note || null,
-          referrer_name: order.referrer_name || null
+          floor: order.floor || null, elevator: (order.elevator === true ? true : (order.elevator === false ? false : null)),
         },
         booking: booking ? {
           booking_date: booking.booking_date, booking_time: booking.booking_time,
@@ -1062,7 +1095,7 @@
       };
       return fetch(STRIPE_CHECKOUT_ENDPOINT, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: stripeFnHeaders(),
         body: JSON.stringify(payload)
       }).then(function (r) { return r.json(); }).then(function (res) {
         if (res && res.error) throw new Error(res.error);
@@ -1377,7 +1410,7 @@
   // =====================================================================
   // Stav a vykreslování
   // =====================================================================
-  var state = { user: null, ledger: [], balance: 0, blocked: [], profiles: [], dayBookings: [] };
+  var state = { user: null, ledger: [], balance: 0, blocked: [], profiles: [], dayBookings: [], steamFreeBlocked: false };
 
   // ---------- Dárkové poukazy (prodej na webu – Milan 20. 12. 2026) --
   // Tři poukazy ze stávající nabídky webu, platnost 12 měsíců. Koupit
@@ -1439,7 +1472,7 @@
     var creditMax = state.user ? maxCreditForOrder(state.balance, eligible) : 0;
     // Který strop maximum určil – kvůli vysvětlení zákazníkovi:
     // podlaha čištění tepovačem je rozhodující, když je nižší než
-    // polovina způsobilých služeb i než zůstatek zákazníka.
+    // strop ze způsobilých služeb i než zůstatek zákazníka.
     var shareCap = Math.floor(eligible * CREDIT_RULES.MAX_SHARE);
     var floorCap = eligible - CREDIT_RULES.MIN_ORDER_CZK;
     var floorCapped = !!state.user && eligibleOverMin && floorCap < shareCap && floorCap <= state.balance;
@@ -1528,7 +1561,9 @@
     if (typeof window.updateCalc === "function") window.updateCalc(); else renderCart();
     renderCartModal();
   }
+  var STEAM_PAID_ITEM = "Parní dezinfekce";
   function changeCalcQty(name, delta) {
+    if (delta > 0 && name === STEAM_PAID_ITEM && state.steamFreeBlocked) return;
     var cur = 0;
     document.querySelectorAll(".calc-row").forEach(function (row) {
       if (row.dataset.name === name) cur = parseInt(row.querySelector(".calc-qty").textContent, 10) || 0;
@@ -1566,7 +1601,7 @@
     var tag = kind === "modal" ? "span" : "b";
     var h = "<div class=\"" + row + "\"><span>Služby čištěné tepovačem</span><" + tag + ">" + fmt(t.eligible) + "</" + tag + "></div>" +
       "<div class=\"" + row + "\"><span>Kredit lze použít nejvýš</span><" + tag + ">" + fmt(t.creditMax) + "</" + tag + "></div>" +
-      "<p class=\"" + note + "\" style=\"margin-top:2px\">(nejvýš polovina z těchto služeb a za čištění tepovačem musí zůstat zaplaceno aspoň 1 000 Kč)</p>";
+      "<p class=\"" + note + "\" style=\"margin-top:2px\">(při využití kreditu se cena čištění tepovačem zastaví u 1 000 Kč a zbytek kreditu vám zůstane na příště)</p>";
     if (t.credit > 0) h += "<div class=\"" + row + "\"><span>Uplatněný kredit</span><" + tag + ">− " + fmt(t.credit) + "</" + tag + "></div>";
     return h;
   }
@@ -1584,9 +1619,9 @@
       var shareCap = Math.floor(t.eligible * CREDIT_RULES.MAX_SHARE);
       var floorCap = t.eligible - CREDIT_RULES.MIN_ORDER_CZK;
       if (max === freshBalance) reasons.push("váš aktuální zůstatek kreditu je " + fmt(freshBalance));
-      if (max === shareCap && shareCap < floorCap) reasons.push("kredit lze použít nejvýš do poloviny ceny služeb čištěných tepovačem");
+      if (max === shareCap && shareCap < floorCap) reasons.push("víc kreditu teď uplatnit nejde – zbytek kreditu vám zůstane na příště");
       if (max === floorCap && floorCap < shareCap) reasons.push("za čištění tepovačem musí po uplatnění kreditu zůstat zaplaceno aspoň 1 000 Kč");
-      if (!reasons.length) reasons.push("kredit lze použít nejvýš do poloviny ceny služeb čištěných tepovačem a za čištění tepovačem musí zůstat zaplaceno aspoň 1 000 Kč");
+      if (!reasons.length) reasons.push("víc kreditu teď uplatnit nejde – zbytek kreditu vám zůstane na příště");
       if (t.eligible < t.raw) reasons.push("část objednávky nejsou služby čištěné tepovačem – na ty kredit neplatí");
     }
     return "Objednávku jsme zatím NEODESLALI.\n\nKredit jsme upravili z " + fmt(intended) + " na " + fmt(max) + ", protože " + reasons.join("; ") + ".\n\nZkontrolujte si prosím upravený souhrn a objednávku odešlete znovu.";
@@ -1668,7 +1703,7 @@
         // kredit zatím nejde uplatnit, i když je celá zakázka dražší.
         creditInfo.textContent = "Váš kredit: " + fmt(state.balance) + " · " + CREDIT_MIN_ORDER_NOTE;
       } else if (t.floorCapped) {
-        // Maximum určila podlaha čištění tepovačem, ne polovina ceny.
+        // Maximum určila podlaha čištění tepovačem, ne strop z ceny.
         creditInfo.textContent = "Váš kredit: " + fmt(state.balance) + " · u této objednávky lze použít nejvýš " + fmt(t.creditMax) + " — za čištění tepovačem musí po uplatnění kreditu zůstat zaplaceno aspoň 1 000 Kč.";
       } else if (creditScopeNote(t)) {
         creditInfo.textContent = "Váš kredit: " + fmt(state.balance) + " · u této objednávky lze použít nejvýš " + fmt(t.creditMax) + " — kredit se počítá jen ze služeb čištěných tepovačem.";
@@ -1746,8 +1781,8 @@
       else if (ALLOWED_DAYS.indexOf(d.getDay()) === -1) { ok = false; text = "V tento den nejezdím – čištění dělám jen v pondělí, úterý, sobotu a neděli."; }
       else if (state.blocked.some(function (b) { return b.date === v; })) { ok = false; text = "Tento den je bohužel obsazený/blokovaný, vyberte prosím jiný."; }
       else if (!timeEl.value) { ok = false; text = "Vyberte okno předpokládaného příjezdu."; }
-      else if (!windowFree(timeEl.value, estimateJobMinutes(cartItems()))) { ok = false; text = "V tomto okně už Milan nestihne přijet kvůli jiné zakázce – vyberte prosím jiné okno."; }
-      else text = "Termín je volný: " + fmtDate(v) + ", předpokládaný příjezd mezi " + timeEl.value + " a " + toHM(toMin(timeEl.value) + WINDOW_MIN) + ". Je to jen předpokládaný čas příjezdu na vaši adresu – přesný příjezd vám Milan ještě potvrdí telefonicky nebo SMS.";
+      else if (!windowFree(timeEl.value, estimateJobMinutes(cartItems()))) { ok = false; text = "V tomto okně už nestihnu přijet kvůli jiné zakázce – vyberte prosím jiné okno."; }
+      else text = "Termín je volný: " + fmtDate(v) + ", předpokládaný příjezd mezi " + timeEl.value + " a " + toHM(toMin(timeEl.value) + WINDOW_MIN) + ". Je to jen předpokládaný čas příjezdu na vaši adresu – přesný příjezd vám ještě potvrdím telefonicky nebo SMS.";
     }
     if (msg) { msg.textContent = showMsg || v ? text : ""; msg.className = "book-msg " + (ok ? "ok" : "err"); }
     return ok;
@@ -1770,7 +1805,7 @@
     }
     return fetch(STRIPE_CHECKOUT_ENDPOINT, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: stripeFnHeaders(),
       body: JSON.stringify({ order_id: order.id })
     }).then(function (r) { return r.json(); }).then(function (data) {
       if (data && data.url) window.location.href = data.url;
@@ -1820,7 +1855,7 @@
   // hlášku, že kód dorazí e-mailem (posílá ho serverová část).
   function fetchVoucherAfterPayment(sessionId, triesLeft) {
     if (!STRIPE_CHECKOUT_ENDPOINT) return;
-    fetch(STRIPE_CHECKOUT_ENDPOINT + "?session_id=" + encodeURIComponent(sessionId))
+    fetch(STRIPE_CHECKOUT_ENDPOINT + "?session_id=" + encodeURIComponent(sessionId), { headers: stripeFnHeaders() })
       .then(function (r) { return r.json().then(function (data) { return { status: r.status, data: data }; }); })
       .then(function (out) {
         if (out.status === 200 && out.data && out.data.code) { showVoucherResult(out.data); return; }
@@ -1971,6 +2006,15 @@
     if (p && !p.value && state.user.phone) p.value = state.user.phone;
   }
 
+  // Nepovinné údaje k adrese čištění (patro / výtah) z objednávkového
+  // formuláře – ukládají se k objednávce a Milan je vidí v administraci
+  // v rozpisu objednávky ještě před výjezdem.
+  function floorElevatorFromForm() {
+    var f = (($("orderFloor") || {}).value || "").trim() || null;
+    var ev = ($("orderElevator") || {}).value || "";
+    return { floor: f, elevator: ev === "ano" ? true : (ev === "ne" ? false : null) };
+  }
+
   function submitOrder() {
     var t = cartTotals();
     if (t.total === 0) { alert("Nejdřív si v objednávce naklikejte, co chcete vyčistit."); return; }
@@ -2024,8 +2068,7 @@
           voucher_code: t.voucher ? t.voucher.code : null, voucher_czk: t.voucherCzk,
           amount_due_czk: t.due, payment_status: payMethod === "po_praci" ? "po_praci" : "ceka_na_platbu",
           customer_name: name.trim(), customer_address: address.trim(), customer_phone: phone.trim(),
-          referrer_name: (($("referrerName") || {}).value || "").trim() || null,
-          note: (($("calcNoteField") || {}).value || "").trim() || null
+          note: (($("calcNoteField") || {}).value || "").trim() || null, floor: floorElevatorFromForm().floor, elevator: floorElevatorFromForm().elevator
         };
         var startT = $("bookTime").value;
         // Ukládá se okno předpokládaného příjezdu + odhad délky práce z košíku
@@ -2052,7 +2095,7 @@
           var od = $("orderDone");
           if (od) {
             od.style.display = "block";
-            od.textContent = "Objednávka přijata. Předpokládaný příjezd: " + fmtDate(booking.booking_date) + " mezi " + booking.arrival_window.replace("–", " a ") + ". Přesný čas příjezdu vám Milan ještě potvrdí telefonicky nebo SMS." + payConfirmText(payMethod);
+            od.textContent = "Objednávka přijata. Předpokládaný příjezd: " + fmtDate(booking.booking_date) + " mezi " + booking.arrival_window.replace("–", " a ") + ". Přesný čas příjezdu vám ještě potvrdím telefonicky nebo SMS." + payConfirmText(payMethod);
           }
           // Platba po dokončení práce: žádný Stripe – objednávka je hotová
           // odesláním a platí se až po vyčištění u zákazníka doma.
@@ -2102,8 +2145,7 @@
         voucher_code: t.voucher ? t.voucher.code : null, voucher_czk: t.voucherCzk,
         amount_due_czk: t.due, payment_status: payMethod === "po_praci" ? "po_praci" : "ceka_na_platbu",
         customer_name: name, customer_address: address, customer_phone: phone,
-        referrer_name: (($("referrerName") || {}).value || "").trim() || null,
-        note: (($("calcNoteField") || {}).value || "").trim() || null
+        note: (($("calcNoteField") || {}).value || "").trim() || null, floor: floorElevatorFromForm().floor, elevator: floorElevatorFromForm().elevator
       };
       var startT = $("bookTime").value;
       var booking = {
@@ -2131,7 +2173,7 @@
         var od = $("orderDone");
         if (od) {
           od.style.display = "block";
-          od.textContent = "Objednávka přijata (bez registrace, bez kreditu). Předpokládaný příjezd: " + fmtDate(booking.booking_date) + " mezi " + booking.arrival_window.replace("–", " a ") + ". Přesný čas příjezdu vám Milan ještě potvrdí telefonicky nebo SMS." + payConfirmText(payMethod);
+          od.textContent = "Objednávka přijata (bez registrace, bez kreditu). Předpokládaný příjezd: " + fmtDate(booking.booking_date) + " mezi " + booking.arrival_window.replace("–", " a ") + ". Přesný čas příjezdu vám ještě potvrdím telefonicky nebo SMS." + payConfirmText(payMethod);
         }
         // Platba po dokončení práce: žádný Stripe – platí se až po
         // vyčištění u zákazníka doma (stejně jako u objednávky s účtem).
@@ -2169,7 +2211,7 @@
       $("profReferrals").textContent = x[0];
       var bookings = x[1], orders = x[2];
       $("profSaved").textContent = fmt(totalSaved(orders));
-      $("myBookings").innerHTML = bookings.length ? bookings.map(function (b) { return "<li><b>" + fmtDate(b.booking_date) + "</b> – předpokládaný příjezd " + esc(windowOf(b)) + " (přesný čas Milan potvrdí telefonem/SMS) – stav: " + esc(BOOKING_STATUS_LABELS[b.status] || b.status) + "</li>"; }).join("") : "<li>Zatím žádné rezervace.</li>";
+      $("myBookings").innerHTML = bookings.length ? bookings.map(function (b) { return "<li><b>" + fmtDate(b.booking_date) + "</b> – předpokládaný příjezd " + esc(windowOf(b)) + " (přesný čas potvrdím telefonem/SMS) – stav: " + esc(BOOKING_STATUS_LABELS[b.status] || b.status) + "</li>"; }).join("") : "<li>Zatím žádné rezervace.</li>";
       // Historie objednávek: minulá i naplánovaná; u objednávky s rezervací
       // se ukáže datum čištění a okno příjezdu, u hotové i kolik ušetřila.
       var byOrder = {};
@@ -2198,8 +2240,8 @@
         if (none) none.style.display = "none";
         $("proofPreview").src = proof.img;
         $("proofStatus").textContent = proof.status === "overeno"
-          ? "Stav: Milan recenzi ověřil – děkujeme! Odměna za doporučení je připsaná, nebo ji připíše po prvním čištění nového zákazníka."
-          : "Stav: čeká na ověření – Milan screenshot zkontroluje a dá vědět.";
+          ? "Stav: recenzi jsme ověřili – děkujeme! Odměna za doporučení je připsaná, nebo ji připíšeme po prvním čištění nového zákazníka."
+          : "Stav: čeká na ověření – screenshot zkontrolujeme a dáme vědět.";
       } else {
         wrap.style.display = "none";
         if (none) none.style.display = "";
@@ -2228,7 +2270,7 @@
         adminInvoicesCache = invoices || [];
         renderAdminInvoices();
         var invByOrder = {}; (invoices || []).forEach(function (i) { (invByOrder[i.order_id] = invByOrder[i.order_id] || []).push(i); });
-        $("adminOrders").innerHTML = r.orders.length ? r.orders.map(function (o) { return "<li>" + fmtDate(o.created_at) + " – " + esc(names[o.user_id] || "?") + " · " + esc(CREDIT_RULES.CHANNEL_LABELS[o.channel] || o.channel) + " · " + fmt(o.total_czk) + (o.credit_used_czk ? " · kredit −" + fmt(o.credit_used_czk) : "") + " · " + esc(ORDER_STATUS_LABELS[o.payment_status] || o.payment_status) + payMethodNote(o) + (o.referrer_name ? " · Doporučil: " + esc(o.referrer_name) : "") + orderBreakdownHtml(o) + "<div style=\"margin:4px 0\"><b>Příplatky na místě:</b> <input type=\"text\" data-extra-desc=\"" + o.id + "\" placeholder=\"Popis (např. silné znečištění)\" style=\"max-width:220px\"> <input type=\"number\" min=\"1\" step=\"1\" data-extra-amount=\"" + o.id + "\" placeholder=\"Kč\" style=\"width:90px\"> <button type=\"button\" class=\"mini-btn\" data-extra-add=\"" + o.id + "\">Přidat příplatek</button></div>" + invoiceHtml(o, invByOrder[o.id]) + orderAdminActionsHtml(o) + "<label class=\"steam-line\"><input type=\"checkbox\" data-steamfree=\"" + o.id + "\"" + (o.steam_free_applied ? " checked" : "") + "><span>Pára zdarma využita (zákazníkovi se do úspor připočte " + fmt(STEAM_FREE_CZK) + ")</span></label></li>"; }).join("") : "<li>Zatím žádné objednávky.</li>";
+        $("adminOrders").innerHTML = r.orders.length ? r.orders.map(function (o) { return "<li>" + fmtDate(o.created_at) + " – " + esc(names[o.user_id] || "?") + " · " + esc(CREDIT_RULES.CHANNEL_LABELS[o.channel] || o.channel) + " · " + fmt(o.total_czk) + (o.credit_used_czk ? " · kredit −" + fmt(o.credit_used_czk) : "") + " · " + esc(ORDER_STATUS_LABELS[o.payment_status] || o.payment_status) + payMethodNote(o) + orderBreakdownHtml(o) + "<div style=\"margin:4px 0\"><b>Příplatky na místě:</b> <input type=\"text\" data-extra-desc=\"" + o.id + "\" placeholder=\"Popis (např. silné znečištění)\" style=\"max-width:220px\"> <input type=\"number\" min=\"1\" step=\"1\" data-extra-amount=\"" + o.id + "\" placeholder=\"Kč\" style=\"width:90px\"> <button type=\"button\" class=\"mini-btn\" data-extra-add=\"" + o.id + "\">Přidat příplatek</button></div>" + invoiceHtml(o, invByOrder[o.id]) + orderAdminActionsHtml(o) + "<label class=\"steam-line\"><input type=\"checkbox\" data-steamfree=\"" + o.id + "\"" + (o.steam_free_applied ? " checked" : "") + "><span>Pára zdarma využita (zákazníkovi se do úspor připočte " + fmt(STEAM_FREE_CZK) + ")</span></label></li>"; }).join("") : "<li>Zatím žádné objednávky.</li>";
         document.querySelectorAll("[data-steamfree]").forEach(function (cb) {
           cb.addEventListener("change", function () { DB.adminSetSteamFree(cb.dataset.steamfree, cb.checked).then(refreshAll).catch(function (e) { alert("Nepodařilo se uložit: " + e.message); }); });
         });
@@ -2406,7 +2448,29 @@
   // v index.html / fragment-modal.html) – tlačítko „Jak to funguje"
   // v kartě doporučení modál jen otevře.
   function openRefModal() { var m = $("refModal"); if (m) { m.style.display = "flex"; } }
+  // ---------- Modál ceníku (z menu „Ceník") ----------
+  function openCenik() { var m = $("cenik"); if (m) { m.style.display = "flex"; } }
+  function closeCenik() { var m = $("cenik"); if (m) { m.style.display = "none"; } }
   function closeRefModal() { var m = $("refModal"); if (m) { m.style.display = "none"; } }
+
+  // Blokace placené položky „Parní dezinfekce" pro zákazníka, který
+  // má parní dezinfekci zdarma z odměny za doporučení (nevyužitý
+  // nárok): tlačítko + se zablokuje a ukáže se vysvětlení u položky.
+  function refreshSteamFree() {
+    var apply = function (blocked) {
+      state.steamFreeBlocked = blocked;
+      var row = document.querySelector('.calc-row[data-name="' + STEAM_PAID_ITEM + '"]');
+      if (row) {
+        var inc = row.querySelector('[data-action="inc"]');
+        if (inc) inc.disabled = blocked;
+      }
+      var note = $("steamFreeNote");
+      if (note) note.style.display = blocked ? "block" : "none";
+    };
+    if (!state.user) { apply(false); return; }
+    DB.mySteamFreeAvailable(state.user.id).then(function (avail) { apply(!!avail); }).catch(function () { apply(false); });
+  }
+  window.mkfSteamBlocked = function () { return !!state.steamFreeBlocked; };
 
   function refreshAll() {
     DB.blockedDates().then(function (rows) { state.blocked = rows; renderBlockedAdmin(); validateBooking(false); }).catch(function () {});
@@ -2414,11 +2478,11 @@
       state.user = u;
       var btn = $("accountBtn");
       if (btn) btn.textContent = u ? ("Můj účet · " + (u.full_name ? u.full_name.split(" ")[0] : u.email)) : "Přihlásit se";
-      if (!u) { state.ledger = []; state.balance = 0; renderProfile(); renderAdmin(); renderCart(); return null; }
+      if (!u) { state.ledger = []; state.balance = 0; renderProfile(); renderAdmin(); renderCart(); refreshSteamFree(); return null; }
       return DB.myLedger(u.id).then(function (ledger) {
         state.ledger = ledger; state.balance = creditBalance(ledger);
         prefillCalcFromProfile(); // jméno/adresa/telefon z profilu do kalkulačky
-        renderProfile(); renderAdmin(); renderCart();
+        renderProfile(); renderAdmin(); renderCart(); refreshSteamFree();
       });
     }).catch(function () {});
   }
@@ -2432,6 +2496,11 @@
     // Ukazatel košíku v hlavičce: klik otevře panel košíku (přehled
     // položek, změna množství, odebrání). Zavření panelu položky
     // nemaže – košík je uložený v prohlížeči i v databázi.
+    document.querySelectorAll(".cenik-open").forEach(function (el) {
+      el.addEventListener("click", function (e) { e.preventDefault(); openCenik(); });
+    });
+    var cenikClose = $("cenikClose"); if (cenikClose) cenikClose.addEventListener("click", closeCenik);
+    var cenikModal = $("cenik"); if (cenikModal) cenikModal.addEventListener("click", function (e) { if (e.target === cenikModal) closeCenik(); });
     var cartInd = $("cartIndicator");
     if (cartInd) cartInd.addEventListener("click", openCartModal);
     var cartClose = $("cartModalClose"); if (cartClose) cartClose.addEventListener("click", closeCartModal);
@@ -2497,7 +2566,7 @@
         var ref = (res && res.referral) || { status: "none" };
         if (ref.status === "unknown" && refMsg) {
           // Neznámý kód: hláška u pole + registrace přesto proběhla.
-          refMsg.textContent = "Kód doporučení „" + refCode + "“ jsme nenašli – účet je i tak vytvořený, jen se doporučení nezapsalo. Zkontrolujte prosím kód u toho, kdo vám ho dal; kdyžtak Milanovi stačí i jeho jméno v poznámce objednávky.";
+          refMsg.textContent = "Kód doporučení „" + refCode + "“ jsme nenašli – účet je i tak vytvořený, jen se doporučení nezapsalo. Zkontrolujte prosím kód u toho, kdo vám ho dal; kdyžtak mi stačí i jeho jméno v poznámce objednávky.";
           refMsg.classList.add("show");
         }
         closeAuth(); refreshAll(); returnToCartAfterAuth();
@@ -2586,7 +2655,7 @@
     if (proofInput) proofInput.addEventListener("change", function () {
       var file = proofInput.files && proofInput.files[0];
       if (!file || !state.user) return;
-      var done = function () { alert("Screenshot je nahraný a čeká na ověření Milanem."); renderProfile(); };
+      var done = function () { alert("Screenshot je nahraný a čeká na ověření."); renderProfile(); };
       var fail = function (e) { alert("Nahrání se nepovedlo: " + e.message); };
       if (DEMO) {
         var reader = new FileReader();
