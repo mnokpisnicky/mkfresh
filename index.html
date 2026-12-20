@@ -44,6 +44,25 @@ nav.main a:hover{background:var(--bg-grey)}
 .btn-call-strong:hover{background:#000}
 .btn-outline{background:transparent;border:2px solid var(--line-dark);color:var(--ink)}
 .btn-call-header{padding:11px 18px;font-size:15px}
+.cart-ind{display:inline-flex;align-items:center;gap:7px;background:var(--bg-grey);border:2px solid var(--line-dark);color:var(--ink);border-radius:999px;padding:10px 15px;font-size:15px;font-weight:800;line-height:1;cursor:pointer;white-space:nowrap;font-family:inherit;transition:.15s}
+.cart-ind:hover{border-color:var(--amber)}
+.cart-ind.empty{opacity:.55}
+.cartm-list{margin:0 0 6px}
+.cartm-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.cartm-row .nm{flex:1;font-size:14.5px;line-height:1.4;min-width:0}
+.cartm-row .nm small{display:block;color:var(--muted);font-size:12.5px}
+.cartm-step{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto}
+.cartm-step button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line-dark);background:var(--bg-grey);font-size:17px;font-weight:800;cursor:pointer;font-family:inherit;color:var(--ink);line-height:1}
+.cartm-step .q{min-width:24px;text-align:center;font-weight:800;font-size:15px}
+.cartm-row .lt{font-weight:800;font-size:14.5px;white-space:nowrap}
+.cartm-rm{border:none;background:none;color:#C0392B;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;padding:4px 2px;text-decoration:underline;flex:0 0 auto}
+.cartm-line{display:flex;justify-content:space-between;gap:14px;font-size:15px;padding:4px 0;color:var(--ink)}
+.cartm-line.total{border-top:1.5px solid var(--line-dark);margin-top:6px;padding-top:10px;font-size:17px;font-weight:800}
+.cartm-empty{color:var(--muted);font-size:14.5px;line-height:1.55;margin:0 0 6px}
+.refcode-box{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--amber-soft);border:1.5px dashed var(--amber-strong);border-radius:14px;padding:14px 16px;margin:0 0 10px}
+.refcode-box code{font-size:22px;font-weight:900;letter-spacing:.08em;color:var(--ink);font-family:inherit}
+.ref-code-msg{display:none;font-size:13.5px;font-weight:700;line-height:1.5;color:#8a5a00;background:var(--amber-soft);border:1px solid var(--amber);border-radius:10px;padding:9px 11px;margin:2px 0 0}
+.ref-code-msg.show{display:block}
 .burger{display:none;background:var(--bg-grey);border:1px solid var(--line);border-radius:12px;width:48px;height:48px;align-items:center;justify-content:center;cursor:pointer;font-size:22px}
 /* hero */
 .hero{background:var(--dark-bg);color:#fff;overflow:hidden}
@@ -205,6 +224,7 @@ footer b{color:#fff} footer a{color:var(--amber);text-decoration:none}
   nav.main{display:none;position:absolute;top:100%;left:16px;right:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;flex-direction:column;box-shadow:var(--shadow)}
   nav.main.open{display:flex} nav.main a{padding:13px 14px}
   .burger{display:flex} .btn-call-header{display:none}
+  .header-in{gap:8px} #accountBtn{padding:11px 15px;font-size:14px} .cart-ind{padding:9px 13px;font-size:14px}
   .hero-grid{grid-template-columns:1fr} .hero-text{padding:36px 0 28px}
   .hero-photo{margin:0 -20px} .hero-photo img{min-height:340px} .hero-photo figcaption{padding:14px 20px 20px}
   .quick-grid,.ben-grid,.steps{grid-template-columns:1fr 1fr}
@@ -213,6 +233,13 @@ footer b{color:#fff} footer a{color:var(--amber);text-decoration:none}
   .stickybar{display:flex} section{padding:48px 0}
 }
 @media(max-width:520px){.quick-grid,.ben-grid,.steps{grid-template-columns:1fr} .hero-ctas{gap:8px} .hero-ctas .btn{width:auto;flex:1 1 auto;padding:13px 10px;font-size:14.5px} .hero-ctas .btn-call-big{flex:1 1 100%;font-size:17px;padding:16px 20px}}
+@media(max-width:520px){
+  header.site .wrap{padding:0 10px} .header-in{gap:6px}
+  .logo{gap:7px} .logo img{width:36px;height:36px} .logo small{display:none} .logo strong{font-size:18px}
+  #accountBtn{padding:9px 11px;font-size:13px}
+  .cart-ind{padding:8px 10px;font-size:13px;gap:5px}
+  .burger{width:42px;height:42px;font-size:20px}
+}
 @media(max-width:520px){.hero-text{padding-top:16px;padding-bottom:20px} .hero h1{margin:14px 0 12px} .hero p.lead{margin-bottom:16px} .rating-badge{padding-top:6px;padding-bottom:6px}}
 /* legal */
 .legal-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
@@ -233,9 +260,101 @@ footer b{color:#fff} footer a{color:var(--amber);text-decoration:none}
 footer .footer-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px}
 footer .footer-links a{font-weight:700}
 @media(max-width:900px){.legal-grid{grid-template-columns:1fr}}
+
+/* ===== Účty zákazníků, košík, rezervace, administrace (staging fáze 1) ===== */
+.demo-banner{display:none;background:#FDECEC;border-bottom:2px solid #C0392B;color:#5B1A12;font-size:14px;font-weight:700;text-align:center;padding:10px 16px}
+.modal-overlay{position:fixed;inset:0;background:rgba(16,18,22,.62);z-index:200;display:none;align-items:flex-start;justify-content:center;padding:24px 14px;overflow-y:auto}
+.modal-card{background:var(--card);color:var(--ink);border-radius:20px;max-width:460px;width:100%;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.35);position:relative}
+.modal-card h3{margin:0 0 4px;font-size:22px}
+.modal-card .modal-sub{margin:0 0 16px;color:var(--muted);font-size:14.5px}
+.modal-close{position:absolute;top:12px;right:12px;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line-dark);background:var(--bg-grey);font-size:18px;cursor:pointer;color:var(--ink)}
+.auth-tabs{display:flex;gap:8px;margin-bottom:16px}
+.auth-tab{flex:1;border:1.5px solid var(--line-dark);background:var(--card);border-radius:999px;padding:11px;font-weight:700;font-size:14.5px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.auth-tab.active{background:var(--dark-fixed);color:#fff;border-color:var(--dark-fixed)}
+.mfield{display:grid;gap:6px;margin-bottom:12px}
+.mfield label{font-size:13.5px;font-weight:700}
+.mfield input,.mfield select,.mfield textarea{width:100%;min-height:48px;padding:12px 14px;border-radius:12px;border:2px solid var(--line-dark);background:var(--card);color:var(--ink);font-family:inherit;font-size:16px;box-sizing:border-box}
+.mfield input:focus,.mfield select:focus,.mfield textarea:focus{outline:3px solid var(--amber);outline-offset:1px;border-color:var(--amber)}
+.auth-error{display:none;background:#FDECEC;border:1.5px solid #C0392B;color:#5B1A12;border-radius:12px;padding:11px 13px;font-size:14px;font-weight:700;margin-bottom:12px}
+.demo-hint{background:var(--amber-soft);border:1.5px solid var(--amber);border-radius:12px;padding:11px 13px;font-size:13.5px;line-height:1.55;margin-top:14px}
+.cart-box{margin:18px 0 6px;border-top:1.5px solid rgba(255,255,255,.18);padding-top:16px;text-align:left}
+.cart-box h4{margin:0 0 10px;font-size:16px;color:#fff}
+.cart-box .mfield label{color:rgba(255,255,255,.88)}
+.cart-box .mfield input,.cart-box .mfield select{background:#fff;color:#1E2026;border-color:rgba(255,255,255,.25)}
+.credit-line{font-size:14px;line-height:1.55;color:rgba(255,255,255,.85);margin:0 0 10px}
+.credit-line a{color:var(--amber);font-weight:700}
+.credit-use{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:14.5px;color:#fff}
+.credit-use input[type=checkbox]{width:22px;height:22px;accent-color:var(--amber)}
+.pay-choice{margin:2px 0 12px}
+.pay-choice .pay-title{display:block;font-size:13.5px;font-weight:700;color:rgba(255,255,255,.88);margin-bottom:8px}
+.pay-opt{display:flex;align-items:flex-start;gap:10px;margin:0 0 8px;font-size:14.5px;line-height:1.45;color:#fff;cursor:pointer}
+.pay-opt input[type=radio]{width:22px;height:22px;accent-color:var(--amber);flex:none;margin:1px 0 0;padding:0}
+.credit-amt{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.credit-amt input{width:130px;min-height:44px;padding:10px 12px;border-radius:10px;border:2px solid rgba(255,255,255,.25);font-size:16px;font-family:inherit}
+.credit-amt span{color:rgba(255,255,255,.75);font-size:14px}
+.book-msg{font-size:14px;line-height:1.5;margin:2px 0 12px;min-height:20px}
+.book-msg.ok{color:#9BE29B}
+.book-msg.err{color:#FFB4A8}
+.cart-rowline{display:flex;justify-content:space-between;gap:14px;font-size:15px;color:rgba(255,255,255,.88);padding:4px 0}
+.cart-rowline.total{border-top:1.5px solid rgba(255,255,255,.25);margin-top:6px;padding-top:10px;font-size:17px;color:#fff}
+.cart-note{font-size:12.5px;line-height:1.55;color:rgba(255,255,255,.6);margin:10px 0 0}
+.acct-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:22px}
+.acct-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.acct-card small{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11.5px;color:var(--muted);display:block}
+.acct-card .big{font-size:30px;font-weight:900;letter-spacing:-.02em;color:var(--amber-strong);margin-top:4px}
+.acct-card p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+table.ledger{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:14.5px}
+table.ledger th,table.ledger td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.ledger th{background:var(--bg-soft);font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+table.ledger td.plus{color:#1E7B34;font-weight:800}
+table.ledger td.minus{color:#C0392B;font-weight:800}
+.simple-list{list-style:none;margin:0 0 22px;padding:0}
+.simple-list li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:8px;font-size:14.5px}
+.admin-block{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px}
+.admin-block h3{margin:0 0 6px;font-size:18px}
+.admin-block>p{margin:0 0 14px;color:var(--muted);font-size:14.5px}
+.check-line{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;margin:0 0 10px;line-height:1.5}
+.check-line input{width:22px;height:22px;accent-color:var(--amber-strong);flex:0 0 auto;margin-top:1px}
+.mini-btn{border:1.5px solid var(--line-dark);background:var(--bg-grey);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--ink);margin-left:8px}
+.proof-box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:26px}
+.proof-box img{max-width:230px;width:100%;border-radius:12px;border:1px solid var(--line);display:block}
+.proof-thumb{max-width:150px;width:100%;border-radius:10px;border:1px solid var(--line);display:block;margin-top:8px}
+.steam-line{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-top:8px;line-height:1.45}
+.steam-line input{width:20px;height:20px;accent-color:var(--amber-strong);flex:0 0 auto;margin-top:1px}
+.ref-cta{margin-top:14px}
+.ref-steps{margin:0 0 12px;padding-left:22px}
+.ref-steps li{margin-bottom:10px;font-size:14.5px;line-height:1.55;color:var(--ink)}
+.ref-steps li b{font-weight:800}
+/* Pravidla odměny v modálu: přehledné sekce + zvýrazněný příklad */
+.ref-sec{margin:16px 0 6px;font-size:15.5px;font-weight:800;color:var(--ink)}
+.ref-sec:first-child{margin-top:0}
+.ref-list{margin:0 0 4px;padding-left:20px}
+.ref-list li{margin-bottom:7px;font-size:14.5px;line-height:1.55;color:var(--ink)}
+.ref-example{background:var(--amber-soft);border:1.5px solid var(--amber);border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.55;margin:10px 0 2px;color:var(--ink)}
+/* Dárkové poukazy: nabídka, nákup, uplatnění v košíku */
+.voucher-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0}
+.voucher-card{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--card);border:2px solid var(--line-dark);border-radius:14px;padding:14px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.voucher-card b{font-size:15.5px}
+.voucher-card span{font-size:13.5px;color:var(--muted)}
+.voucher-card strong{font-size:19px;color:var(--amber-strong)}
+.voucher-card.sel{border-color:var(--amber);background:var(--amber-soft)}
+.voucher-form{max-width:520px}
+.voucher-buyinfo{font-size:14.5px;line-height:1.55;margin:10px 0}
+.voucher-result{background:var(--amber-soft);border:1.5px solid var(--amber);border-radius:12px;padding:14px;font-size:15px;line-height:1.6;margin-top:12px;color:var(--ink)}
+.voucher-code{font-weight:800;font-size:19px;letter-spacing:.5px}
+.voucher-apply{margin:12px 0 4px}
+.voucher-apply label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+.voucher-row{display:flex;gap:8px}
+.voucher-row input{flex:1;min-height:48px;padding:12px 14px;border-radius:12px;border:2px solid var(--line-dark);background:var(--card);color:var(--ink);font-family:inherit;font-size:16px;box-sizing:border-box;text-transform:uppercase}
+.cart-note.ok-text{color:#8BD18F}
+.cart-note.err-text{color:#F09A9A}
+.ref-note{font-size:13.5px;color:var(--muted);line-height:1.55;margin:0 0 16px}
+.ref-actions{display:grid;gap:10px}
+
 </style>
 </head>
 <body>
+<div class="demo-banner" id="demoBanner">UKÁZKOVÁ VERZE (staging) – účty, košík a rezervace zatím běží jen v prohlížeči, nic se neposílá na server.</div>
 
 <header class="site">
   <div class="wrap header-in">
@@ -243,12 +362,14 @@ footer .footer-links a{font-weight:700}
     <nav class="main" id="mainNav">
       <a href="#kdo-prijede">Kdo k vám přijede</a>
       <a href="#cenik">Ceník</a>
-      <a href="#kalkulacka">Kalkulačka ceny</a>
+      <a href="#kalkulacka">Objednávka</a>
       <a href="#ukazky">Ukázky práce</a>
       <a href="#hodnoceni">Hodnocení</a>
       <a href="#kontakt">Kontakt</a>
     </nav>
     <a class="btn btn-amber btn-call-header" href="tel:+420792256515">📞 792 256 515</a>
+    <button type="button" class="btn btn-outline" id="accountBtn">Přihlásit se</button>
+    <button type="button" class="cart-ind empty" id="cartIndicator" title="Celkem za čištění" aria-label="Košík – celkem za čištění: 0 Kč">🛒 <span id="cartIndicatorPrice">0 Kč</span></button>
     <button class="burger" id="burger" aria-label="Otevřít menu">☰</button>
   </div>
 </header>
@@ -411,8 +532,11 @@ footer .footer-links a{font-weight:700}
       <p>Doporučte nás dál a napište <strong>recenzi na Firmy.cz</strong>. Když si nový zákazník objedná a proběhne jeho první čištění, dostanete oba <strong>parní dezinfekci sedačky zdarma</strong> (150 °C ničí bakterie, roztoče a viry do hloubky) a <strong>kredit 200 Kč</strong> na další čištění.</p>
       <p style="margin-top:8px">Za každé další takové doporučení dostanete <strong>dalších 200 Kč</strong>. Třeba <strong>10 doporučení = 2 000 kreditu</strong>.</p>
       <p style="margin-top:8px"><strong>Příklad:</strong> máte <strong>2 000 kreditu</strong> a objednáte čištění za <strong>1 600 Kč</strong> — zaplatíte <strong>1 000 Kč</strong> a zbytek kreditu vám zůstane na příště.</p>
-            <p style="margin-top:8px">Kredit se sbírá ve vašem zákaznickém účtu a při další objednávce vám sníží cenu čištění tepovačem. Platí <strong>12 měsíců</strong> a jen pro objednávky přes <strong>web mkfresh.cz</strong>.</p>
-            <p style="margin-top:8px">Kredit a odměny se sbírají ve vašem zákaznickém účtu, proto je potřeba se <strong>zaregistrovat — je to zdarma</strong>.</p>
+      <p style="margin-top:8px">Kredit se sbírá ve vašem zákaznickém účtu a při další objednávce vám sníží cenu čištění tepovačem. Platí <strong>12 měsíců</strong> a jen pro objednávky přes <strong>web mkfresh.cz</strong>.</p>
+      <div class="ref-actions" style="margin-top:14px">
+        <button type="button" class="btn btn-amber" id="refRegisterBtn">Registrovat a sbírat slevy</button>
+        <button type="button" class="btn btn-outline" id="refRulesBtn">Jak to funguje</button>
+      </div>
     </div>
     <div class="ben-grid" style="margin-top:14px">
       <div class="ben"><div class="big">Zdarma</div><h3>Doprava po Brně</h3><p>Po Brně je doprava zdarma. Mimo Brno účtuji 10 Kč/km. Minimální cena výjezdu je 1 000 Kč.</p></div>
@@ -425,12 +549,12 @@ footer .footer-links a{font-weight:700}
 <!-- KALKULACKA -->
 <section id="kalkulacka">
   <div class="wrap">
-    <p class="kicker">Kalkulačka ceny</p>
-    <h2>Naklikejte si, co chcete vyčistit — cenu vidíte hned</h2>
-    <p class="sub">Kalkulačka má teď stejné záložky jako ceník výše — Sedačky &amp; čalounění, Matrace, Děti, Pára, Koupelna a Čištění spotřebičů &amp; hodinový manžel. Kliknete na kategorii a vidíte jen její položky, stejně jako v ceníku: hledáte matraci, kliknete na Matrace; chcete sedačku, kliknete na Sedačky &amp; čalounění; hledáte spáry nebo nový silikon, kliknete na Koupelnu. Naklikejte si položky tlačítky +/−, doplňte jméno, adresu a telefon a odešlete mi je e-mailem na mkfresh@seznam.cz — uvidím rovnou, o co máte zájem. Pak vám odepíšu a nabídnu volný termín. Platbu si vyberete sami: předem máte termín jistý, nebo zaplatíte až po vyčištění u vás doma.</p>
+    <p class="kicker">Objednávka</p>
+    <h2>Sestavte si čištění — cenu vidíte hned</h2>
+    <p class="sub">Objednávka má stejné záložky jako ceník výše — Sedačky &amp; čalounění, Matrace, Děti, Pára, Koupelna a Čištění spotřebičů &amp; hodinový manžel. Kliknete na kategorii a vidíte jen její položky, stejně jako v ceníku: hledáte matraci, kliknete na Matrace; chcete sedačku, kliknete na Sedačky &amp; čalounění; hledáte spáry nebo nový silikon, kliknete na Koupelnu. Položky si naklikáte tlačítky +/− a rovnou se vám skládají do košíku. Pak doplníte jméno, adresu a telefon, vyberete den a okno předpokládaného příjezdu a objednáte — s účtem, kde sbíráte kredit a slevy, nebo bez registrace. Jak zaplatíte, je na vás: předem kartou (termín máte jistý), nebo až po dokončení práce. Ceny jsou orientační „od“ — přesnou cenu vám Milan většinou potvrdí podle fotky, kterou mu pošlete.</p>
     <div class="calc-grid">
       <div class="calc-items" id="calcItems">
-        <div class="calc-tabs" role="tablist" aria-label="Kategorie kalkulačky">
+        <div class="calc-tabs" role="tablist" aria-label="Kategorie objednávky">
           <button type="button" class="tab calc-tab active" data-ctab="sedacky" role="tab" aria-selected="true">Sedačky &amp; čalounění</button>
           <button type="button" class="tab calc-tab" data-ctab="matrace" role="tab" aria-selected="false">Matrace</button>
           <button type="button" class="tab calc-tab" data-ctab="auto" role="tab" aria-selected="false">Děti</button>
@@ -492,7 +616,7 @@ footer .footer-links a{font-weight:700}
         </div>
       </div>
       <div class="calc-summary">
-        <h3>Vaše kalkulace</h3>
+        <h3>Vaše objednávka</h3>
         <p class="calc-empty" id="calcEmpty">Zatím jste nic nevybrali. Klikněte na + u toho, co chcete vyčistit.</p>
         <ul class="calc-lines" id="calcLines" style="display:none"></ul>
         <div class="calc-total" id="calcTotal">0 Kč</div>
@@ -516,14 +640,83 @@ footer .footer-links a{font-weight:700}
             <textarea id="calcNoteField" name="poznamka" rows="2" placeholder="Např. kdy se vám to hodí, patro, parkování…"></textarea>
           </div>
         </div>
-        <p class="calc-pay-note"><b>Platbu si vyberete sami</b> — předem máte termín jistý, nebo zaplatíte až po vyčištění u vás doma. Až poptávku dostanu, odepíšu vám a nabídnu volný termín.</p>
-        <div class="calc-error" id="calcError" role="alert" aria-live="polite">Nejdřív si prosím naklikejte, co chcete vyčistit — tlačítky + u jednotlivých položek vlevo. Bez vybraných položek není co poslat.</div>
+        <p class="calc-pay-note"><b>Objednávku odešlete rovnou tady na webu.</b> Den a okno předpokládaného příjezdu si vyberete níže v košíku — přesný příjezd vám Milan ještě potvrdí telefonicky nebo SMS.</p>
+                <!-- KOŠÍK + REZERVACE (staging fáze 1) -->
+        <div class="cart-box" id="cartBox">
+          <h4>🛒 Košík a rezervace termínu</h4>
+          <p class="credit-line" id="creditInfo">Načítám kredit…</p>
+          <label class="credit-use"><input type="checkbox" id="useCredit"> Použít můj kredit (max. polovina ceny objednávky)</label>
+          <div class="credit-amt"><input type="number" id="creditAmount" min="0" step="50" value="0" inputmode="numeric"><span>Kč z kreditu</span></div>
+          <div class="voucher-apply">
+            <label for="voucherCode">Kód dárkového poukazu (nepovinné)</label>
+            <div class="voucher-row">
+              <input type="text" id="voucherCode" placeholder="MKF-DAR-XXXXXX" autocomplete="off">
+              <button type="button" class="btn btn-amber" id="voucherApplyBtn">Použít poukaz</button>
+            </div>
+            <p class="cart-note" id="cartVoucherMsg"></p>
+            <p class="cart-note" id="cartVoucherState" style="display:none"></p>
+          </div>
+          <div class="mfield">
+            <label for="bookDate">Den čištění (jen Po, Út, So, Ne)</label>
+            <input type="date" id="bookDate">
+          </div>
+          <div class="mfield">
+            <label for="bookTime">Okno předpokládaného příjezdu (30 minut)</label>
+            <select id="bookTime"></select>
+          </div>
+          <p class="cart-note">Vybraný čas je okno <b>předpokládaného příjezdu</b> na vaši adresu, ne přesný začátek čištění. Přesný příjezd vám Milan ještě potvrdí telefonicky nebo SMS – cesta a práce u předchozího zákazníka můžou příjezd o něco posunout, proto počítejte prosím s celým oknem.</p>
+          <p class="book-msg" id="bookMsg" aria-live="polite"></p>
+          <div class="mfield">
+            <label for="referrerName">Doporučil vás někdo? Napište jeho jméno (nepovinné)</label>
+            <input type="text" id="referrerName" placeholder="Jméno zákazníka, který vás doporučil">
+          </div>
+          <div class="pay-choice" id="payChoice">
+            <span class="pay-title">Jak chcete zaplatit?</span>
+            <label class="pay-opt"><input type="radio" name="payMethod" id="payPrepaid" value="predem" checked><span><b>Zaplatit předem kartou</b> – termín máte jistý</span></label>
+            <label class="pay-opt"><input type="radio" name="payMethod" id="payAfter" value="po_praci"><span><b>Zaplatit po dokončení práce</b> – hotově nebo převodem u vás doma</span></label>
+          </div>
+          <div id="cartLines"></div>
+          <button type="button" class="btn btn-amber" id="orderBtn" style="width:100%;margin-top:12px">Objednat s účtem – sbíráte kredit a slevy</button>
+          <button type="button" class="btn btn-ghost-w" id="orderGuestBtn" style="width:100%;margin-top:8px">Objednat bez registrace – bez slev a kreditu</button>
+          <p class="cart-note" style="margin-top:8px">S účtem (je zdarma) se vám kredit z doporučení sám odečte z ceny a všechny objednávky máte přehledně uložené v profilu. Bez registrace objednáte rovnou, ale bez kreditu a bez slev.</p>
+          <p class="book-msg ok" id="orderDone" style="display:none" aria-live="polite"></p>
+          <p class="cart-note">Rezervace jde udělat nejdřív 7 dní dopředu a nejdál měsíc dopředu. Kredit lze použít jen u přímých objednávek za ceny z tohoto webu (ne přes Slevomat) a jen na služby čištěné tepovačem, nejvýš do poloviny jejich ceny a jen na čištění tepovačem nad 1 000 Kč; kredit může snížit cenu samotného čištění tepovačem nejníž na 1 000 Kč a zbytek kreditu vám zůstane na další čištění. Kredit se nedá vyplatit v hotovosti ani na kartu, ani předat někomu jinému.</p>
+        </div>
+<div class="calc-error" id="calcError" role="alert" aria-live="polite">Nejdřív si prosím naklikejte, co chcete vyčistit — tlačítky + u jednotlivých položek vlevo. Bez vybraných položek není co objednat.</div>
         <a class="btn btn-call-strong" href="tel:+420792256515" style="width:100%;margin-bottom:10px">📞 Zavolat Milanovi: 792 256 515</a>
-        <a class="btn btn-ghost-w" id="calcMail" href="mailto:mkfresh@seznam.cz?subject=Popt%C3%A1vka%20z%20kalkula%C4%8Dky%20MKfresh" style="width:100%;margin-bottom:10px">✉️ Poslat kalkulaci e-mailem</a>
-        <p class="calc-consent">Odesláním poptávky souhlasíte se zpracováním uvedených údajů (jméno, adresa, telefon, poznámka) pro vyřízení vaší poptávky a s <a href="#obchodni-podminky">obchodními podmínkami</a> a <a href="#osobni-udaje">ochranou osobních údajů</a>. Kalkulačka je jen orientační poptávka — závazná objednávka vzniká až domluvou termínu a ceny.</p>
-        <button type="button" class="btn btn-ghost-w" id="calcReset" style="width:100%;margin-top:10px">Vynulovat kalkulačku</button>
-        <p style="margin-top:14px;font-size:13.5px">Doprava po Brně zdarma, mimo Brno 10 Kč/km (v kalkulaci není započtená). Minimální cena výjezdu je 1 000 Kč.</p>
+        <button type="button" class="btn btn-ghost-w" id="calcReset" style="width:100%;margin-top:10px">Vymazat objednávku</button>
+        <p style="margin-top:14px;font-size:13.5px">Doprava po Brně zdarma, mimo Brno 10 Kč/km (v součtu není započtená). Minimální cena výjezdu je 1 000 Kč.</p>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- DARKOVE POUKAZY -->
+<section class="soft" id="poukazy">
+  <div class="wrap">
+    <p class="kicker">Dárkové poukazy</p>
+    <h2>Darujte čistý domov</h2>
+    <p class="sub">Poukaz koupíte kartou během chvíle – i bez registrace, je to dárek. Po zaplacení vám ukážeme jedinečný kód poukazu a pošleme ho i e-mailem. Obdarovaný kód zadá při objednávce a hodnota poukazu se mu odečte z doplatku. Poukaz je univerzální – platí na všechny naše služby i na dopravu mimo Brno. Platnost všech poukazů je 12 měsíců. Na nákup poukazu nejde použít kredit – platí se vždy plná cena kartou předem.</p>
+    <div class="voucher-grid">
+      <button type="button" class="voucher-card" data-voucher-value="500"><b>Poukaz 500 Kč</b><span>na cokoli z nabídky · zbytek ceny zakázky se doplatí (minimální výjezd je 1 000 Kč)</span><strong>500 Kč</strong></button>
+      <button type="button" class="voucher-card" data-voucher-value="1000"><b>Poukaz 1 000 Kč</b><span>na cokoli z nabídky</span><strong>1 000 Kč</strong></button>
+      <button type="button" class="voucher-card sel" data-voucher-value="1500"><b>Poukaz 1 500 Kč</b><span>na cokoli z nabídky</span><strong>1 500 Kč</strong></button>
+      <button type="button" class="voucher-card" data-voucher-value="2000"><b>Poukaz 2 000 Kč</b><span>na cokoli z nabídky</span><strong>2 000 Kč</strong></button>
+      <button type="button" class="voucher-card" data-voucher-value="3000"><b>Poukaz 3 000 Kč</b><span>na cokoli z nabídky</span><strong>3 000 Kč</strong></button>
+    </div>
+    <div class="voucher-form">
+      <div class="mfield">
+        <label for="voucherEmail">Váš e-mail (pošleme na něj kód poukazu)</label>
+        <input type="email" id="voucherEmail" placeholder="vas@email.cz" autocomplete="email">
+      </div>
+      <div class="mfield">
+        <label for="voucherName">Vaše jméno (nepovinné)</label>
+        <input type="text" id="voucherName" placeholder="Jméno" autocomplete="name">
+      </div>
+      <p class="voucher-buyinfo">Vybraný poukaz: <b>univerzální dárkový poukaz</b> – <b id="voucherSelectedPrice">1 500 Kč</b>. Platí se kartou předem, jiná platba u poukazu není.</p>
+      <button type="button" class="btn btn-amber" id="voucherBuyBtn" style="width:100%">Koupit poukaz a zaplatit kartou</button>
+      <p class="book-msg" id="voucherMsg" aria-live="polite"></p>
+      <div class="voucher-result" id="voucherResult" style="display:none"></div>
     </div>
   </div>
 </section>
@@ -544,6 +737,169 @@ footer .footer-links a{font-weight:700}
 </section>
 
 <!-- UKAZKY -->
+<!-- JAK FUNGUJE ZÁKAZNICKÝ ÚČET (staging, vidí všichni) -->
+<section class="soft" id="jak-funguje-ucet">
+  <div class="wrap">
+    <p class="kicker">Zákaznický účet</p>
+    <h2>Jak funguje zákaznický účet</h2>
+    <p class="sub">Účet je zdarma a máte v něm přehled o svém kreditu, doporučeních i všech objednávkách. Funguje to jednoduše:</p>
+    <div class="acct-grid">
+      <div class="acct-card"><small>Krok 1</small><div class="big" style="font-size:22px">Zaregistrujte se</div><p>Stačí e-mail, heslo, telefon a vaše adresa (místo, kde se bude čistit) – tlačítko „Přihlásit se" nahoře na stránce. Zabere to minutu a účet máte napořád. Jako nový zákazník od nás hned dostanete <b>uvítací kredit 200&nbsp;Kč</b> – použít ho můžete rovnou u první objednávky (platí pro něj stejná pravidla jako pro ostatní kredit – podrobně v kroku 5).</p></div>
+      <div class="acct-card"><small>Krok 2</small><div class="big" style="font-size:22px">V účtu máte přehled</div><p>Vidíte svůj kredit, kolik lidí jste už doporučili, a historii všech objednávek – minulé i naplánované, s cenami.</p></div>
+      <div class="acct-card"><small>Krok 3</small><div class="big" style="font-size:22px">Napište recenzi a doporučte nás</div><p>Po čištění nám prosím napište recenzi na Firmy.cz a doporučte nás dál. Nový zákazník při registraci zadá <b>váš kód doporučení</b> (najdete ho ve svém účtu) – systém pak sám ví, kdo koho doporučil; při objednávce může uvést i vaše jméno. Screenshot recenze nám pak můžete nahrát přímo sem do účtu jako potvrzení.</p></div>
+      <div class="acct-card"><small>Krok 4</small><div class="big" style="font-size:22px">Připíšeme kredit oběma</div><p>Jakmile má nový zákazník po prvním čištění, dostanete vy i on <b>200&nbsp;Kč kreditu</b> a <b>parní dezinfekci sedačky zdarma</b>.</p></div>
+      <div class="acct-card"><small>Krok 5</small><div class="big" style="font-size:22px">Kredit uplatníte příště</div><p>Při další objednávce si kredit odečtete z ceny – nejvýš polovinu ceny objednávky, zbytek kreditu vám zůstává na příště. Kredit platí 12 měsíců a jde odečíst jen ze služeb čištěných tepovačem (sedačky, čalounění, kusové koberce a matrace) – na ostatní služby ho použít nejde, strop poloviny ceny se počítá jen z nich a kredit jde uplatnit na čištění tepovačem nad 1 000 Kč. Kredit může snížit cenu samotného čištění tepovačem nejníž na 1 000 Kč.</p></div>
+    </div>
+    <p class="sub" style="margin-bottom:0">Kredit platí jen u přímých objednávek za ceny z tohoto webu (web, telefon, SMS, e-mail) – ne u voucherů Slevomatu. Kredit se nedá vyplatit ani převést na někoho jiného.</p>
+  </div>
+</section>
+
+<!-- MŮJ ÚČET (staging fáze 1) -->
+<section id="muj-ucet" style="display:none">
+  <div class="wrap">
+    <p class="kicker">Můj účet</p>
+    <h2>Dobrý den, <span id="profName">…</span></h2>
+    <p class="sub">Tady vidíte svůj kredit z doporučení, kolik lidí jste už doporučili a svoje rezervace.</p>
+    <div class="acct-grid">
+      <div class="acct-card"><small>Kredit k použití</small><div class="big" id="profCredit">0 Kč</div><p>Kredit lze použít nejvýš do poloviny ceny služeb čištěných tepovačem, jen u přímých objednávek za ceny z webu a jen na čištění tepovačem nad 1 000 Kč. Kredit může snížit cenu samotného čištění tepovačem nejníž na 1 000 Kč.</p></div>
+      <div class="acct-card"><small>Doporučili jste</small><div class="big" id="profReferrals">0</div><p>zákazníků (po jejich prvním čištění a recenzi na Firmy.cz)</p></div>
+      <div class="acct-card"><small>Kredit platí do</small><div class="big" id="profExpiry" style="font-size:24px">—</div><p>nejbližší datum, kdy část kreditu propadá (platnost 12 měsíců)</p></div>
+      <div class="acct-card"><small>Celkem jste u nás ušetřili</small><div class="big" id="profSaved">0 Kč</div><p>uplatněný kredit u hotových objednávek + parní dezinfekce zdarma (400 Kč za každé využití)</p></div>
+    </div>
+    <h3 style="margin:0 0 10px">Váš kód doporučení</h3>
+    <p style="margin:0 0 10px;color:var(--muted);font-size:14.5px">Když se u nás někdo nový zaregistruje a zadá tenhle váš kód, systém sám zapíše, že přišel od vás – a po jeho prvním čištění a vaší recenzi na Firmy.cz připíšeme odměnu 200 Kč oběma. Kód klidně pošlete známým přes SMS nebo Messenger.</p>
+    <div class="refcode-box">
+      <code id="profRefCode">…</code>
+      <button type="button" class="btn btn-dark" id="copyRefCode">Kopírovat kód</button>
+    </div>
+    <p id="copyRefMsg" style="margin:0 0 22px;font-size:14px;color:var(--muted)"></p>
+    <h3 style="margin:0 0 10px">Máte rozdávací poukaz 200 Kč?</h3>
+    <p style="margin:0 0 10px;color:var(--muted);font-size:14.5px">Dostali jste od nás tištěný rozdávací poukaz? Zadejte jeho kód (začíná MKF-ROZ-) a připíšeme vám 200 Kč jako kredit. Platí pro něj stejná pravidla jako pro ostatní kredit – jen na čištění tepovačem a 12 měsíců od připsání. Na jeden účet jde uplatnit jen jeden rozdávací poukaz. Startovní bonus je ale jen jeden: kdo už při registraci získal uvítací kredit 200 Kč, nemůže si na tomtéž účtu připsat i bonus z rozdávacího poukazu – takový poukaz pak můžete dát někomu jinému.</p>
+    <div class="proof-box">
+      <div class="mfield"><label for="giveawayCode">Kód rozdávacího poukazu</label><input type="text" id="giveawayCode" autocomplete="off" placeholder="Např. MKF-ROZ-AB12CD" style="text-transform:uppercase"></div>
+      <button type="button" class="btn btn-dark" id="giveawayRedeemBtn">Uplatnit poukaz</button>
+      <p id="giveawayMsg" style="margin:10px 0 0;font-size:14px" aria-live="polite"></p>
+    </div>
+    <h3 style="margin:0 0 10px">Moje údaje – telefon a adresa čištění</h3>
+    <p style="margin:0 0 10px;color:var(--muted);font-size:14.5px">Adresa je místo, kde se bude čistit. Předvyplňuje se vám do každé objednávky, ať ji nemusíte pokaždé psát znovu. Když se něco změní, tady si to upravíte.</p>
+    <div class="proof-box">
+      <div class="mfield"><label for="profEditPhone">Telefon</label><input type="tel" id="profEditPhone" autocomplete="tel" placeholder="+420 …"></div>
+      <div class="mfield"><label for="profEditStreet">Ulice a číslo popisné</label><input type="text" id="profEditStreet" autocomplete="street-address" placeholder="Např. Jabloňová 899/4"></div>
+      <div class="mfield"><label for="profEditCity">Obec</label><input type="text" id="profEditCity" autocomplete="address-level2" placeholder="Např. Moravany"></div>
+      <div class="mfield"><label for="profEditZip">PSČ</label><input type="text" id="profEditZip" autocomplete="postal-code" inputmode="numeric" placeholder="Např. 664 48"></div>
+      <button type="button" class="btn btn-dark" id="profContactSave">Uložit údaje</button>
+      <p id="profContactMsg" style="margin:10px 0 0;font-size:14px;color:var(--muted)"></p>
+    </div>
+    <h3 style="margin:0 0 10px">Potvrzení recenze z Firmy.cz</h3>
+    <p style="margin:0 0 10px;color:var(--muted);font-size:14.5px">Napsali jste nám recenzi na Firmy.cz? Nahrajte sem její screenshot jako potvrzení – Milan ji zkontroluje a připíše vám odměnu za doporučení. Stačí fotka obrazovky z telefonu.</p>
+    <div class="proof-box">
+      <div class="mfield" style="margin-bottom:8px"><label for="reviewProofInput">Screenshot recenze (obrázek)</label><input type="file" id="reviewProofInput" accept="image/*"></div>
+      <div id="proofPreviewWrap" style="display:none">
+        <img id="proofPreview" alt="Váš nahraný screenshot recenze z Firmy.cz">
+        <p id="proofStatus" style="margin:8px 0 0;font-size:14.5px"></p>
+      </div>
+      <p id="proofNone" style="margin:0;color:var(--muted);font-size:14.5px">Zatím jste žádný screenshot nenahráli.</p>
+    </div>
+    <h3 style="margin:0 0 10px">Pohyby kreditu</h3>
+    <div style="overflow-x:auto;margin-bottom:26px">
+      <table class="ledger">
+        <thead><tr><th>Datum</th><th>Důvod</th><th>Částka</th><th>Platí do</th></tr></thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+    </div>
+    <h3 style="margin:0 0 10px">Moje rezervace</h3>
+    <ul class="simple-list" id="myBookings"></ul>
+    <h3 style="margin:0 0 10px">Historie objednávek</h3>
+    <p style="margin:0 0 10px;color:var(--muted);font-size:14.5px">Všechny vaše objednávky na jednom místě – minulé i naplánované, s cenou a stavem. U rezervací je i okno předpokládaného příjezdu.</p>
+    <ul class="simple-list" id="myOrders"></ul>
+    <button type="button" class="btn btn-outline" id="logoutBtn">Odhlásit se</button>
+  </div>
+</section>
+
+<!-- ADMINISTRACE MILANA (staging fáze 1, vidí jen účet s is_admin) -->
+<section class="soft" id="administrace" style="display:none">
+  <div class="wrap">
+    <p class="kicker">Administrace</p>
+    <h2>Správa kreditu, objednávek a termínů</h2>
+    <p class="sub">Tuhle část vidí jen Milan. Kredit se připisuje ručně po kontrole recenze na Firmy.cz a proběhlém prvním čištění doporučeného zákazníka.</p>
+
+    <div class="admin-block">
+      <h3>1) Potvrdit doporučení a připsat kredit oběma</h3>
+      <p>Odměna 200 Kč pro doporučujícího i nového zákazníka + parní dezinfekce sedačky zdarma pro oba. Platnost kreditu 12 měsíců.</p>
+      <div class="mfield"><label for="refReferrer">Doporučující zákazník (ten, co doporučil)</label><select id="refReferrer"></select></div>
+      <div class="mfield"><label for="refReferred">Nový zákazník (ten, co přišel na doporučení)</label><select id="refReferred"></select></div>
+      <label class="check-line"><input type="checkbox" id="refReview"><span>Doporučující napsal recenzi na Firmy.cz (zkontrolováno)</span></label>
+      <label class="check-line"><input type="checkbox" id="refCleaning"><span>První čištění nového zákazníka už proběhlo</span></label>
+      <button type="button" class="btn btn-dark" id="refConfirmBtn">Připsat 200 Kč oběma</button>
+    </div>
+
+    <div class="admin-block">
+      <h3>2) Zapsat přímou objednávku (telefon / SMS / e-mail / sítě)</h3>
+      <p>Objednávky mimo web se počítají stejně jako z webu – zákazník v profilu uvidí objednávku i pohyb kreditu. Kredit jde uplatnit nejvýš do poloviny ceny a jen do výše zůstatku.</p>
+      <div class="mfield"><label for="moCustomer">Zákazník</label><select id="moCustomer"></select></div>
+      <div class="mfield"><label for="moChannel">Jak objednávka přišla</label>
+        <select id="moChannel"><option value="telefon">Telefon</option><option value="sms">SMS</option><option value="email">E-mail</option><option value="socialni_site">Sociální sítě</option></select></div>
+      <div class="mfield"><label for="moItems">Co se čistilo (popis)</label><input type="text" id="moItems" placeholder="Např. sedačka tvar L + pára"></div>
+      <div class="mfield"><label for="moTotal">Celková cena (Kč)</label><input type="number" id="moTotal" min="0" step="50" inputmode="numeric"></div>
+      <div class="mfield"><label for="moCredit">Uplatnit z kreditu zákazníka (Kč)</label><input type="number" id="moCredit" min="0" step="50" value="0" inputmode="numeric"></div>
+      <button type="button" class="btn btn-dark" id="moSubmit">Zapsat objednávku</button>
+    </div>
+
+    <div class="admin-block">
+      <h3>3) Blokovaná data – jen moje pracovní sobota ve skladu</h3>
+      <p>Sem zadej jen konkrétní sobotu, kdy jsi ve skladu a nemůžeš jezdit. <b>1. a 2. sobota v měsíci i všechny ostatní pracovní dny (Po/Út/So/Ne) zůstávají pro zákazníky volné</b> – předem se nic neblokuje. Blokovaný den se zákazníkům v rezervaci nenabídne.</p>
+      <div class="mfield"><label for="blockedDate">Datum</label><input type="date" id="blockedDate"></div>
+      <div class="mfield"><label for="blockedNote">Poznámka</label><input type="text" id="blockedNote" placeholder="Např. sklad – pracovní sobota (3. sobota v měsíci)"></div>
+      <button type="button" class="btn btn-dark" id="blockedAdd" style="margin-bottom:14px">Přidat blokaci</button>
+      <ul class="simple-list" id="blockedList" style="margin-bottom:0"></ul>
+    </div>
+
+    <div class="admin-block">
+      <h3>4) Screenshoty recenzí z Firmy.cz</h3>
+      <p>Zákazníci sem ze svého účtu nahrávají screenshoty svých recenzí jako potvrzení. Zkontroluj, že recenze na Firmy.cz opravdu je, a pak nahoře v bodě 1) připiš kredit oběma.</p>
+      <ul class="simple-list" id="adminProofs" style="margin-bottom:0"></ul>
+    </div>
+
+    <div class="admin-block">
+      <h3>5) Nedokončené košíky</h3>
+      <p>Košíky, ve kterých zákazníkům něco zůstalo a objednávku nedokončili. Po 24 hodinách nečinnosti jim přijde jeden připomínkový e-mail z mkfresh.brno@gmail.com, jestli objednávku nechtějí dokončit – u každého košíku je vidět, jestli už připomínka odešla, nebo se teprve chystá. Po dokončení objednávky košík ze seznamu zmizí.</p>
+      <ul class="simple-list" id="adminCarts" style="margin-bottom:0"></ul>
+    </div>
+
+    <div class="admin-block">
+      <h3>Poslední objednávky</h3>
+      <p>U zakázky, kde zákazník skutečně využil parní dezinfekci zdarma, zaškrtni „Pára zdarma využita" – zákazníkovi se pak v profilu připočte do úspor (400 Kč).</p>
+      <ul class="simple-list" id="adminOrders" style="margin-bottom:0"></ul>
+    </div>
+    <div class="admin-block">
+      <h3>Poslední rezervace</h3>
+      <ul class="simple-list" id="adminBookings" style="margin-bottom:0"></ul>
+    </div>
+
+    <div class="admin-block">
+      <h3>6) Faktury – přehled, filtry a export</h3>
+      <p>Všechny vystavené faktury na jednom místě. Filtruj podle data vystavení, jména zákazníka, částky, druhu nebo stavu – pod tabulkou je součet zobrazených faktur a tlačítkem stáhneš zobrazený výběr do CSV (přehled pro daně).</p>
+      <div class="mfield"><label for="invFilterName">Zákazník (jméno nebo e-mail)</label><input type="text" id="invFilterName" placeholder="Např. Vesela"></div>
+      <div class="mfield"><label for="invFilterFrom">Datum vystavení od</label><input type="date" id="invFilterFrom"></div>
+      <div class="mfield"><label for="invFilterTo">Datum vystavení do</label><input type="date" id="invFilterTo"></div>
+      <div class="mfield"><label for="invFilterMin">Částka od (Kč)</label><input type="number" id="invFilterMin" min="0" step="50" inputmode="numeric" placeholder="0"></div>
+      <div class="mfield"><label for="invFilterMax">Částka do (Kč)</label><input type="number" id="invFilterMax" min="0" step="50" inputmode="numeric" placeholder="bez omezení"></div>
+      <div class="mfield"><label for="invFilterKind">Druh faktury</label>
+        <select id="invFilterKind"><option value="">Všechny druhy</option><option value="uplna">Úplná</option><option value="uhrazena">Uhrazená kartou</option><option value="priplatky">Příplatky</option></select></div>
+      <div class="mfield"><label for="invFilterStatus">Stav</label>
+        <select id="invFilterStatus"><option value="">Všechny stavy</option><option value="odeslana">Odeslaná zákazníkovi</option><option value="neodeslana">Neodeslaná</option><option value="uhrazena">Uhrazená</option><option value="ceka">Čeká na úhradu</option></select></div>
+      <div style="overflow-x:auto">
+        <table class="ledger">
+          <thead><tr><th>Číslo</th><th>Vystaveno</th><th>Zákazník</th><th>Druh</th><th>Částka</th><th>Odesláno</th><th>Úhrada</th><th>PDF</th></tr></thead>
+          <tbody id="invTableBody"></tbody>
+        </table>
+      </div>
+      <p id="invSummary" style="margin:10px 0;font-weight:600"></p>
+      <button type="button" class="btn btn-dark" id="invExportBtn">Stáhnout zobrazené faktury jako CSV</button>
+    </div>
+  </div>
+</section>
+
 <section class="grey" id="ukazky">
   <div class="wrap">
     <p class="kicker">Ukázky mojí práce</p>
@@ -684,11 +1040,11 @@ footer .footer-links a{font-weight:700}
         </div>
 
         <h4>1. Objednávka služeb</h4>
-        <p>Služby si můžete objednat telefonicky, SMS nebo e-mailem. Poptávku můžete poslat i přes kalkulačku na tomto webu — kalkulačka slouží jen jako orientační poptávka, není to závazná objednávka. Závazná objednávka vzniká až ve chvíli, kdy se společně domluvíme na konkrétní službě, termínu a ceně (telefonicky, SMS nebo e-mailem).</p>
+        <p>Služby si můžete objednat telefonicky, SMS, e-mailem, nebo rovnou přes objednávku na tomto webu — naklikáte si služby, vyberete den a okno předpokládaného příjezdu a objednávku odešlete, s účtem i bez registrace. Objednávka přes web je závazná ve chvíli, kdy vám Milan potvrdí termín a cenu (telefonicky, SMS nebo e-mailem). U objednávek telefonicky, SMS nebo e-mailem vzniká závazná objednávka ve chvíli, kdy se společně domluvíme na konkrétní službě, termínu a ceně.</p>
         <p>Pracuji v Brně a okolí, v pracovní dny pondělí, úterý, sobota a neděle, vždy po předchozí domluvě.</p>
 
         <h4>2. Cena služeb</h4>
-        <p>Ceny uvedené na webu a v kalkulačce jsou orientační ceny „od“ — konečná cena závisí na typu a míře znečištění, velikosti a době trvání práce.</p>
+        <p>Ceny uvedené na webu a v objednávce jsou orientační ceny „od“ — konečná cena závisí na typu a míře znečištění, velikosti a době trvání práce.</p>
         <p>Cenu si potvrdíme předem podle fotky, kterou mi pošlete — žádné překvapení na místě. U silnějšího znečištění, které z fotky nejde poznat, cenu upřesním na místě ještě před zahájením práce, abyste ji mohli schválit. Bez vašeho souhlasu s cenou práci nezahájím.</p>
         <ul>
           <li>Doprava po Brně je zdarma.</li>
@@ -696,9 +1052,17 @@ footer .footer-links a{font-weight:700}
           <li>Minimální cena výjezdu je 1 000 Kč.</li>
         </ul>
         <p>Sleva z programu doporučení (kredit 200 Kč) se uplatňuje podle podmínek popsaných u ceníku na tomto webu; kredit nelze vyplatit v hotovosti ani na kartu ani převést na jiného zákazníka, lze ho použít jen na naše služby. Nárok na kredit ověřujeme podle jména a telefonu z objednávky.</p>
+        <p>Kredit (z programu doporučení i uvítací) funguje jednoduše:</p>
+        <ul>
+          <li>kredit lze uplatnit jen na služby čištěné tepovačem — čištění sedaček a čalounění, kusových koberců a matrací včetně dětských autosedaček a kočárků;</li>
+          <li>na ostatní služby (hodinový manžel, čištění praček a sušiček, koupelny, samostatná parní dezinfekce) ani na plošné koberce a kožené sedačky kredit použít nelze;</li>
+          <li>Strop poloviny ceny se počítá jen z ceny služeb čištěných tepovačem;</li>
+          <li>kredit jde uplatnit na čištění tepovačem nad 1 000 Kč a může snížit cenu samotného čištění tepovačem nejníž na 1 000 Kč (zbytek zakázky se platí vždy v plné ceně).</li>
+        </ul>
 
         <h4>3. Platba</h4>
-        <p>Platbu si vyberete sami: buď zaplatíte předem (kartou nebo převodem) a termín z kalendáře máte jistý, nebo zaplatíte až po dokončení práce u vás doma — hotově, případně převodem na účet podle předchozí dohody. Po zaplacení vám na vyžádání vystavím doklad. Další příplatky můžou vzniknout jen na místě, a to jen když jsou opravdu nutné a práce zabere víc času, než se předpokládalo — vždy vám je nejdřív řeknu a bez vašeho souhlasu je neúčtuju.</p>
+        <p>Jak zaplatíte, je na vás — při objednávce si vyberete. Buď zaplatíte předem kartou, a termín z kalendáře máte jistý, nebo zaplatíte až po dokončení práce u vás doma, hotově, případně převodem na účet podle předchozí dohody. Po zaplacení vám na vyžádání vystavím doklad.</p>
+        <p>Případné další příplatky se řeší vždy až na místě — jen když jsou opravdu nutné a práce zabere víc času, než se čekalo — a vždy jen s vaším souhlasem. Bez vašeho souhlasu vám žádný příplatek účtovat nebudu.</p>
 
         <h4>4. Průběh služby u vás doma</h4>
         <p>Veškeré vybavení a čisticí prostředky si přivezu. U kompletního čištění sušičky si spotřebič u vás vyzvednu, odvezu k vyčištění a po vyčištění vám ho dovezu zpět — vše je zahrnuto v ceně služby.</p>
@@ -804,12 +1168,12 @@ function fmt(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' Kč'}
 var calcCurrentTotal=0;
 function getCalcField(id){var el=document.getElementById(id);return el?el.value.trim():''}
 function updateCalc(){
-  var total=0, lines=[], mailLines=[];
+  var total=0, lines=[];
   document.querySelectorAll('.calc-row').forEach(function(row){
     var qty=parseInt(row.querySelector('.calc-qty').textContent,10)||0;
     var price=parseInt(row.dataset.price,10);
     row.classList.toggle('selected', qty>0);
-    if(qty>0){ total+=qty*price; lines.push('<li>'+qty+'× '+row.dataset.name+' — '+fmt(qty*price)+'</li>'); mailLines.push(qty+'x '+row.dataset.name+' - '+fmt(qty*price)); }
+    if(qty>0){ total+=qty*price; lines.push('<li>'+qty+'× '+row.dataset.name+' — '+fmt(qty*price)+'</li>'); }
   });
   calcCurrentTotal=total;
   var payable=total>0?Math.max(total,1000):0;
@@ -818,21 +1182,6 @@ function updateCalc(){
   var ul=document.getElementById('calcLines'); ul.style.display=total>0?'block':'none'; ul.innerHTML=lines.join('');
   document.getElementById('calcNote').textContent= total===0 ? 'Orientační cena „od“. Většinou ji řeknu přesně podle fotky, kterou mi pošlete — když to podle fotky nejde, řeknu ji hned na místě, jakmile uvidím stav toho, co se má čistit.' : (total<1000 ? 'Naklikali jste za '+fmt(total)+' — u výjezdu platí minimální cena 1 000 Kč, takže celkem počítejte 1 000 Kč. Cenu většinou řeknu přesně podle fotky, jinak hned na místě po prohlídce.' : 'Orientační cena „od“ za vybrané položky. Většinou ji řeknu přesně podle fotky, kterou mi pošlete — když to podle fotky nejde, řeknu ji hned na místě po prohlídce.');
   if(total>0){var err=document.getElementById('calcError'); if(err) err.classList.remove('show');}
-  var name=getCalcField('calcName');
-  var address=getCalcField('calcAddress');
-  var phone=getCalcField('calcPhone');
-  var note=getCalcField('calcNoteField');
-  var bodyLines=[];
-  bodyLines.push('Dobrý den, z kalkulačky na webu MKfresh mám zájem o:');
-  mailLines.forEach(function(l){bodyLines.push(l);});
-  bodyLines.push('Celkem orientačně: '+fmt(payable));
-  bodyLines.push('');
-  bodyLines.push('Jméno: '+name);
-  bodyLines.push('Adresa: '+address);
-  bodyLines.push('Telefon: '+phone);
-  if(note){ bodyLines.push('Poznámka: '+note); }
-  var body=bodyLines.join('\r\n');
-  document.getElementById('calcMail').href='mailto:mkfresh@seznam.cz?subject='+encodeURIComponent('Poptávka z kalkulačky MKfresh')+'&body='+encodeURIComponent(body);
 }
 document.querySelectorAll('.calc-row').forEach(function(row){
   var qtyEl=row.querySelector('.calc-qty');
@@ -847,17 +1196,6 @@ document.querySelectorAll('.calc-row').forEach(function(row){
 ['calcName','calcAddress','calcPhone','calcNoteField'].forEach(function(id){
   var el=document.getElementById(id);
   if(el){ el.addEventListener('input',updateCalc); el.addEventListener('change',updateCalc); }
-});
-document.getElementById('calcMail').addEventListener('click',function(e){
-  updateCalc();
-  if(calcCurrentTotal<=0){
-    e.preventDefault();
-    var err=document.getElementById('calcError');
-    if(err){ err.classList.add('show'); err.scrollIntoView({behavior:'smooth',block:'center'}); }
-    var items=document.getElementById('calcItems');
-    if(items){ /* keep focus context on calculator */ }
-    return false;
-  }
 });
 document.getElementById('calcReset').addEventListener('click',function(){
   document.querySelectorAll('.calc-qty').forEach(function(e){e.textContent='0'});
@@ -877,5 +1215,110 @@ document.querySelectorAll('.gal-filter').forEach(function(btn){
   });
 });
 </script>
+<!-- PŘIHLÁŠENÍ / REGISTRACE (staging fáze 1) -->
+<div class="modal-overlay" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="modal-card">
+    <button type="button" class="modal-close" id="authClose" aria-label="Zavřít">✕</button>
+    <h3 id="authTitle">Můj účet MKfresh</h3>
+    <p class="modal-sub">Po přihlášení uvidíte svůj kredit z doporučení, rezervace a objednávky.</p>
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" data-atab="login">Přihlášení</button>
+      <button type="button" class="auth-tab" data-atab="register">Registrace</button>
+    </div>
+    <div class="auth-error" id="authError" role="alert"></div>
+    <div id="authFormLogin">
+      <div class="mfield"><label for="loginEmail">E-mail</label><input type="email" id="loginEmail" autocomplete="email" placeholder="vas@email.cz"></div>
+      <div class="mfield"><label for="loginPass">Heslo</label><input type="password" id="loginPass" autocomplete="current-password" placeholder="Vaše heslo"></div>
+      <button type="button" class="btn btn-amber" id="loginSubmit" style="width:100%">Přihlásit se</button>
+    </div>
+    <div id="authFormRegister" style="display:none">
+      <div class="mfield"><label for="regName">Jméno a příjmení</label><input type="text" id="regName" autocomplete="name" placeholder="Vaše jméno"></div>
+      <div class="mfield"><label for="regEmail">E-mail</label><input type="email" id="regEmail" autocomplete="email" placeholder="vas@email.cz"></div>
+      <div class="mfield"><label for="regPhone">Telefon</label><input type="tel" id="regPhone" autocomplete="tel" placeholder="+420 …"></div>
+      <div class="mfield"><label for="regStreet">Adresa – ulice a číslo popisné (místo, kde se bude čistit)</label><input type="text" id="regStreet" autocomplete="street-address" placeholder="Např. Jabloňová 899/4"></div>
+      <div class="mfield"><label for="regCity">Obec</label><input type="text" id="regCity" autocomplete="address-level2" placeholder="Např. Moravany"></div>
+      <div class="mfield"><label for="regZip">PSČ</label><input type="text" id="regZip" autocomplete="postal-code" inputmode="numeric" placeholder="Např. 664 48"></div>
+      <div class="mfield"><label for="regPass">Heslo (aspoň 6 znaků)</label><input type="password" id="regPass" autocomplete="new-password" placeholder="Zvolte si heslo"></div>
+      <div class="mfield"><label for="regRefCode">Kód doporučení (nepovinné – pokud vás někdo doporučil)</label><input type="text" id="regRefCode" autocomplete="off" placeholder="Např. MKF-AB12CD" style="text-transform:uppercase"><p class="ref-code-msg" id="regRefCodeMsg" role="alert"></p></div>
+      <button type="button" class="btn btn-amber" id="registerSubmit" style="width:100%">Vytvořit účet</button>
+      <p style="font-size:13px;color:var(--muted);line-height:1.55;margin:12px 0 0">Registrací souhlasíte se zpracováním údajů pro vedení účtu, kreditu a rezervací podle zásad ochrany osobních údajů na tomto webu. Telefon a adresu potřebujeme, abychom věděli, kam má Milan přijet čistit – předvyplní se vám pak do každé objednávky.</p>
+    </div>
+    <div class="demo-hint" id="demoHint" style="display:none">Ukázkový režim (bez serveru): zákazník <b>zakaznik@ukazka.cz / ukazka</b> · Milan (administrace) <b>milan@mkfresh.cz / admin</b>.</div>
+  </div>
+</div>
+
+<!-- PRAVIDLA ODMĚNY Z KARTY DOPORUČENÍ (staging) -->
+<div class="modal-overlay" id="refModal" role="dialog" aria-modal="true" aria-labelledby="refModalTitle">
+  <div class="modal-card">
+    <button type="button" class="modal-close" id="refModalClose" aria-label="Zavřít">✕</button>
+    <h3 id="refModalTitle">Jak to funguje — pravidla odměny za doporučení</h3>
+    <p class="modal-sub">Odměnu za doporučení získáte přes zákaznický účet — účet je zdarma. Tady jsou úplná pravidla, ať přesně víte, na čem jste:</p>
+    <div id="refRulesList">
+      <h4 class="ref-sec">Jak odměnu získáte</h4>
+      <ul class="ref-list">
+        <li><b>Doporučte nás</b> někomu, kdo si přes web mkfresh.cz objedná svoje první čištění a uvede vaše jméno nebo váš kód doporučení.</li>
+        <li><b>Napište nám recenzi</b> na Firmy.cz, jak jste byli spokojení. Musí platit <b>obojí</b> — jedno bez druhého nestačí.</li>
+        <li>Odměnu připíšeme <b>až po prvním čištění</b> nového zákazníka.</li>
+      </ul>
+      <h4 class="ref-sec">Co dostanete</h4>
+      <ul class="ref-list">
+        <li>Vy i nový zákazník dostanete <b>parní dezinfekci sedačky zdarma</b> (150 °C ničí bakterie, roztoče a viry do hloubky) a <b>kredit 200 Kč</b> na další čištění.</li>
+        <li>Kredity se <b>sčítají</b> — za každé další takové doporučení dalších <b>200 Kč</b>. Třeba <b>10 doporučení = 2 000 kreditu</b>.</li>
+      </ul>
+      <h4 class="ref-sec">Jak kredit uplatníte</h4>
+      <ul class="ref-list">
+        <li>Jen u objednávek přes <b>web mkfresh.cz</b> — ne přes Slevomat.</li>
+        <li>Kredit jde použít <b>nejvýš do poloviny ceny</b> — a strop poloviny ceny se počítá jen z ceny služeb čištěných tepovačem.</li>
+        <li>Kredit jde uplatnit na <b>čištění tepovačem nad 1 000 Kč</b>.</li>
+        <li><b>Kredit může snížit cenu samotného čištění tepovačem nejníž na 1 000 Kč.</b></li>
+      </ul>
+      <div class="ref-example"><b>Příklad:</b> máte <b>2 000 kreditu</b> a čištění stojí <b>1 600 Kč</b>. Uplatní se <b>600 Kč kreditu</b> a vy zaplatíte <b>1 000 Kč</b>. Zbytek kreditu (<b>1 400 Kč</b>) vám zůstane na příště.</div>
+      <div class="ref-example"><b>Příklad se sušičkou:</b> sedačka za <b>1 600 Kč</b> + sušička za <b>3 000 Kč</b>, máte <b>2 000 kreditu</b>. Kredit se počítá jen ze sedačky, takže se uplatní <b>600 Kč kreditu</b> a vy zaplatíte <b>4 000 Kč</b> — za sedačku 1 000 Kč a za sušičku plných 3 000 Kč.</div>
+      <h4 class="ref-sec">Na co kredit neplatí</h4>
+      <ul class="ref-list">
+        <li>Platí jen na služby čištěné <b>tepovačem</b>: sedačky, čalounění, <b>kusové koberce</b> a matrace, včetně dětských autosedaček a kočárků.</li>
+        <li>Neplatí na hodinového manžela, čištění praček a sušiček, koupelny, samostatnou parní dezinfekci, <b>plošné koberce</b> ani <b>kožené sedačky</b>.</li>
+      </ul>
+      <h4 class="ref-sec">Jak dlouho platí</h4>
+      <ul class="ref-list">
+        <li>Kredit i parní dezinfekce zdarma platí <b>12 měsíců</b> od připsání.</li>
+        <li>Kredit <b>není hotovost</b> — nedá se vyplatit v hotovosti ani na kartu, ani předat někomu jinému. Použít ho může jen ten, kdo ho získal, a jen na naše služby.</li>
+      </ul>
+      <h4 class="ref-sec">Uvítací kredit</h4>
+      <ul class="ref-list">
+        <li>Každý nový registrovaný zákazník od nás dostane <b>uvítací kredit 200 Kč</b> — použitelný <b>hned od první objednávky</b>. Platí pro něj stejná pravidla jako pro ostatní kredit.</li>
+      </ul>
+    </div>
+    <div class="ref-actions">
+      <button type="button" class="btn btn-amber" id="refGoRegister" style="width:100%">Registrovat se</button>
+      <button type="button" class="btn btn-outline" id="refGoLogin" style="width:100%">Už mám účet – přihlásit se</button>
+    </div>
+  </div>
+</div>
+
+<!-- KOŠÍK (panel z ukazatele v hlavičce, staging) -->
+<div class="modal-overlay" id="cartModal" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
+  <div class="modal-card">
+    <button type="button" class="modal-close" id="cartModalClose" aria-label="Zavřít košík">✕</button>
+    <h3 id="cartModalTitle">🛒 Váš košík</h3>
+    <p class="modal-sub">Položky v košíku zůstávají uložené i po zavření – můžete se k nim kdykoli vrátit a objednávku dokončit později. Množství jde měnit tady i v objednávce, položka zmizí jen tlačítkem „odebrat".</p>
+    <div id="cartModalItems"></div>
+    <div id="cartModalLines"></div>
+    <div class="mfield" id="cartEmailField" style="margin-top:12px">
+      <label for="cartEmail">E-mail pro připomínku (nepovinné)</label>
+      <input type="email" id="cartEmail" autocomplete="email" placeholder="vas@email.cz">
+      <p class="ref-note" style="margin:4px 0 0">Když objednávku nedokončíte a v košíku něco zůstane, pošleme vám po 24 hodinách jeden připomínkový e-mail s obsahem košíku, ať na něj nezapomenete.</p>
+    </div>
+    <p class="ref-note" id="cartEmailNote" style="display:none;margin-top:12px"></p>
+    <button type="button" class="btn btn-amber" id="cartGoAccount" style="width:100%;margin-top:12px">Objednat s účtem – sbíráte kredit a slevy</button>
+    <button type="button" class="btn btn-outline" id="cartGoGuest" style="width:100%;margin-top:8px">Objednat bez registrace – bez slev a kreditu</button>
+    <p class="ref-note" style="margin:12px 0 0">Obě tlačítka vás přesunou k objednávce, kde vyberete den a okno předpokládaného příjezdu a objednávku odešlete. S účtem (je zdarma) se vám odečte kredit a objednávky máte přehledně v profilu; bez registrace objednáte rovnou, ale bez kreditu a slev. Ceny jsou orientační „od" – přesnou cenu vám Milan většinou potvrdí podle fotky.</p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+
 </body>
 </html>
