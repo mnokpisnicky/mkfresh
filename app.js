@@ -639,6 +639,17 @@
     adminProfiles: function () { var db = demoLoad(); return Promise.resolve(db.users.map(publicUser)); },
     adminAllLedger: function () { var db = demoLoad(); return Promise.resolve(db.ledger.slice()); },
     adminRecent: function () { var db = demoLoad(); return Promise.resolve({ orders: db.orders.slice(-10).reverse(), bookings: db.bookings.slice(-10).reverse() }); },
+    // Pravidlo jedné recenze (Milan 20. 12. 2026): recenze na Firmy.cz
+    // stačí napsat JEN JEDNOU. Má zákazník už ověřenou recenzi
+    // z dřívějška? Pozná se podle ověřeného screenshotu recenze
+    // (reviewProofs se stavem 'overeno') nebo podle dřív připsané
+    // odměny za doporučení (záznam s review_confirmed).
+    referrerHasVerifiedReview: function (userId) {
+      var db = demoLoad();
+      var proof = (db.reviewProofs || []).some(function (p) { return p.user_id === userId && p.status === "overeno"; });
+      var ref = db.referrals.some(function (r) { return r.referrer_id === userId && r.review_confirmed; });
+      return Promise.resolve(proof || ref);
+    },
     adminConfirmReferral: function (referrerId, referredId) {
       var db = demoLoad();
       // Pojistka proti dvojímu připsání (audit A1): když už pro tuto
@@ -1094,6 +1105,15 @@
         sb.from("orders").select("*").order("created_at", { ascending: false }).limit(10).then(function (r) { return r.data || []; }),
         sb.from("bookings").select("*").order("booking_date", { ascending: false }).limit(10).then(function (r) { return r.data || []; })
       ]).then(function (x) { return { orders: x[0], bookings: x[1] }; });
+    },
+    // Pravidlo jedné recenze (Milan 20. 12. 2026): ověřená recenze
+    // z dřívějška = záznam doporučení, kde je tenhle zákazník
+    // doporučující a recenze je potvrzená (review_confirmed) –
+    // screenshot recenze se v ostrém režimu váže právě k těmto
+    // záznamům (review_proof_path) a jeho ověření = review_confirmed.
+    referrerHasVerifiedReview: function (userId) {
+      return sb.from("referrals").select("id").eq("referrer_id", userId).eq("review_confirmed", true).limit(1)
+        .then(function (r) { return (r.data || []).length > 0; });
     },
     adminConfirmReferral: function (referrerId, referredId) {
       var exp = addMonths(new Date(), CREDIT_RULES.VALID_MONTHS).toISOString();
@@ -2196,6 +2216,7 @@
       state.profiles = profiles;
       var opts = profiles.map(function (p) { return "<option value=\"" + p.id + "\">" + esc(p.full_name || p.email) + " (" + esc(p.email) + ")</option>"; }).join("");
       $("refReferrer").innerHTML = opts; $("refReferred").innerHTML = opts; $("moCustomer").innerHTML = opts;
+      refreshRefReviewState();
       return DB.adminAllLedger();
     }).then(function () {
       return DB.adminRecent();
@@ -2287,11 +2308,44 @@
     });
   }
 
+  // Pravidlo jedné recenze (Milan 20. 12. 2026): když už má vybraný
+  // doporučující ověřenou recenzi z dřívějška, podmínka recenze je
+  // splněná sama – zaškrtávátko se předvyplní (a zamkne) a ukáže se
+  // poznámka. Když ověřenou recenzi nemá, musí ji Milan zaškrtnout
+  // ručně (po kontrole) jako dosud.
+  function refreshRefReviewState() {
+    var cb = $("refReview"), note = $("refReviewNote"), sel = $("refReferrer");
+    if (!cb || !sel) return;
+    var referrer = sel.value;
+    if (!referrer) { if (note) note.style.display = "none"; return; }
+    DB.referrerHasVerifiedReview(referrer).then(function (has) {
+      if (sel.value !== referrer) return; // mezitím jiný výběr
+      if (has) {
+        cb.checked = true; cb.disabled = true;
+        if (note) note.style.display = "";
+      } else {
+        cb.checked = false; cb.disabled = false;
+        if (note) note.style.display = "none";
+      }
+    }).catch(function () {});
+  }
+
   function adminConfirmReferral() {
     var referrer = $("refReferrer").value, referred = $("refReferred").value;
     if (!referrer || !referred || referrer === referred) { alert("Vyberte dva různé zákazníky."); return; }
-    if (!$("refReview").checked || !$("refCleaning").checked) { alert("Odměnu lze připsat, jen když je splněné obojí: recenze na Firmy.cz i proběhlé první čištění nového zákazníka."); return; }
-    DB.adminConfirmReferral(referrer, referred).then(function () {
+    if (!$("refCleaning").checked) { alert("Odměnu lze připsat, až když proběhne první čištění nového zákazníka."); return; }
+    // Recenze stačí jednou: když ji doporučující ještě nemá ověřenou
+    // z dřívějška, musí být zaškrtnutá teď (po Milanově kontrole).
+    // První odměna bez jakékoli ověřené recenze připsat nejde.
+    var reviewChecked = $("refReview").checked;
+    DB.referrerHasVerifiedReview(referrer).then(function (hasReview) {
+      if (!reviewChecked && !hasReview) {
+        alert("Odměnu lze připsat, jen když má doporučující napsanou recenzi na Firmy.cz. Recenze stačí jednou – když už ji dřív napsal a je ověřená, započítá se automaticky a zaškrtávátko se samo předvyplní.");
+        return null;
+      }
+      return DB.adminConfirmReferral(referrer, referred);
+    }).then(function (res) {
+      if (!res) return;
       alert("Hotovo: oběma zákazníkům připsáno " + fmt(CREDIT_RULES.REWARD_CZK) + " (platnost 12 měsíců) + parní dezinfekce sedačky zdarma pro oba.");
       refreshAll();
     }).catch(function (e) { alert("Nepodařilo se: " + e.message); });
@@ -2448,8 +2502,8 @@
         }
         closeAuth(); refreshAll(); returnToCartAfterAuth();
         var msg = DEMO ? "Účet vytvořen (ukázkový režim)." : "Účet vytvořen. Pokud přijde potvrzovací e-mail, klikněte prosím na odkaz v něm.";
-        msg += "\n\nJako nový zákazník máte u nás uvítací kredit " + fmt(WELCOME_CZK) + " – použijete ho hned u první objednávky. Kredit jde použít jen na čištění tepovačem. Při využití kreditu se cena zastaví u 1 000 Kč – to je minimální cena zakázky a zbytek kreditu vám zůstane na příště. Když nás doporučíte známému a napíšete recenzi na Firmy.cz, dostanete dalších 200 Kč a k tomu parní dezinfekci sedačky zdarma na další objednávku.";
-        if (ref.status === "linked") msg += "\n\nDoporučení je zapsané" + (ref.referrer_name ? " (doporučil vás " + ref.referrer_name + ")" : "") + " – po vašem prvním čištění a jeho recenzi na Firmy.cz dostanete odměnu oba.";
+        msg += "\n\nJako nový zákazník máte u nás uvítací kredit " + fmt(WELCOME_CZK) + " – použijete ho hned u první objednávky. Kredit jde použít jen na čištění tepovačem. Při využití kreditu se cena zastaví u 1 000 Kč – to je minimální cena zakázky a zbytek kreditu vám zůstane na příště. Když napíšete recenzi na Firmy.cz a doporučíte nás známému, dostanete dalších 200 Kč a k tomu parní dezinfekci sedačky zdarma na další objednávku. Recenzi stačí napsat jednou – pak už jen doporučujete a sbíráte kredity.";
+        if (ref.status === "linked") msg += "\n\nDoporučení je zapsané" + (ref.referrer_name ? " (doporučil vás " + ref.referrer_name + ")" : "") + " – po vašem prvním čištění dostanete odměnu oba.";
         if (ref.status === "unknown") msg += "\n\nPozor: kód doporučení „" + refCode + "“ jsme nenašli, takže se doporučení nezapsalo. Zkontrolujte ho prosím u toho, kdo vám ho dal.";
         alert(msg);
       }).catch(function (e) { authError(e.message); });
@@ -2503,6 +2557,7 @@
       }).catch(function (e) { if (m) m.textContent = "Uložení se nepovedlo: " + e.message; });
     });
     var rc = $("refConfirmBtn"); if (rc) rc.addEventListener("click", adminConfirmReferral);
+    var rsel = $("refReferrer"); if (rsel) rsel.addEventListener("change", refreshRefReviewState);
     var mo = $("moSubmit"); if (mo) mo.addEventListener("click", adminManualOrder);
     // Přehled faktur: filtry překreslí tabulku hned při psaní/změně,
     // export stáhne CSV zobrazeného výběru.

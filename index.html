@@ -85,6 +85,7 @@ nav.main a:hover{background:var(--bg-grey)}
 /* quick prices */
 .quick{margin-top:-0;padding:28px 0 8px;background:var(--bg-soft);border-bottom:1px solid var(--line)}
 .quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.ref-quick-grid{grid-template-columns:repeat(3,1fr)}
 .qcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
 .qcard small{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11.5px;color:var(--muted)}
 .qcard strong{display:block;font-size:26px;letter-spacing:-.02em;margin:4px 0 2px}
@@ -398,14 +399,15 @@ table.ledger td.minus{color:#C0392B;font-weight:800}
   </div>
 </div>
 
-<!-- QUICK PRICES -->
-<div class="quick">
+<!-- ODMĚNA ZA DOPORUČENÍ (na místě původních dlaždic s cenami – Milan 20. 12. 2026: dlaždice s cenami z homepage pryč, místo nich přehled odměny vč. nahrání screenshotu recenze) -->
+<div class="quick" id="odmena-rychla">
   <div class="wrap">
-    <div class="quick-grid">
-      <div class="qcard"><small>Sedačka 3místná</small><strong>od 1 300 Kč</strong><span>hloubkové extrakční čištění</span></div>
-      <div class="qcard"><small>Sedačka tvar L</small><strong>od 1 600 Kč</strong><span>tvar U od 1 900 Kč</span></div>
-      <div class="qcard"><small>Matrace</small><strong>od 750 Kč</strong><span>jednolůžko, čištění oboustranně</span></div>
-      <div class="qcard"><small>Kompletní čištění sušičky</small><strong>od 3 000 Kč</strong><span>vč. vyzvednutí u vás doma, odvozu a dovozu zpět</span></div>
+    <p class="kicker" style="margin-bottom:4px">Odměna pro vás</p>
+    <h2 style="font-size:clamp(22px,3vw,30px);margin:0 0 14px">Doporučte nás a získejte parní dezinfekci sedačky zdarma + 200 Kč</h2>
+    <div class="quick-grid ref-quick-grid">
+      <div class="qcard"><small>Krok 1</small><strong style="font-size:20px">Doporučte nás + napište recenzi</strong><span>Doporučte nás známým a napište nám <b>recenzi na Firmy.cz</b> – stačí jen jednou, pak už jen doporučujete a sbíráte kredity.</span></div>
+      <div class="qcard"><small>Krok 2</small><strong style="font-size:20px">Recenzi vyfoťte a nahrajte</strong><span>Screenshot recenze nahrajte ve svém účtu v části <b>Potvrzení recenze</b> – bez toho odměnu připsat nemůžeme.</span></div>
+      <div class="qcard"><small>Krok 3</small><strong style="font-size:20px">Odměna pro oba</strong><span>Po prvním čištění nového zákazníka dostanete oba <b>parní dezinfekci sedačky zdarma</b> a <b>kredit 200 Kč</b> na další čištění.</span></div>
     </div>
   </div>
 </div>
@@ -530,7 +532,7 @@ table.ledger td.minus{color:#C0392B;font-weight:800}
       <div class="big">Odměna pro vás</div>
       <h3>Parní dezinfekce sedačky zdarma + 200 Kč</h3>
       <p>Doporučte nás dál a napište <strong>recenzi na Firmy.cz</strong>. Když si nový zákazník objedná a proběhne jeho první čištění, dostanete oba <strong>parní dezinfekci sedačky zdarma</strong> (150 °C ničí bakterie, roztoče a viry do hloubky) a <strong>kredit 200 Kč</strong> na další čištění.</p>
-      <p style="margin-top:8px">Za každé další takové doporučení dostanete <strong>dalších 200 Kč</strong>. Třeba <strong>10 doporučení = 2 000 kreditu</strong>.</p>
+      <p style="margin-top:8px">Recenzi stačí napsat <strong>jen jednou</strong> – pak už jen doporučujete. Za každé další takové doporučení dostanete <strong>dalších 200 Kč</strong>. Třeba <strong>10 doporučení = 2 000 kreditu</strong>.</p>
       <p style="margin-top:8px"><strong>Příklad:</strong> máte <strong>2 000 kreditu</strong> a objednáte čištění za <strong>1 600 Kč</strong> — zaplatíte <strong>1 000 Kč</strong> a zbytek kreditu vám zůstane na příště.</p>
       <p style="margin-top:8px">Kredit se sbírá ve vašem zákaznickém účtu a při další objednávce vám sníží cenu čištění tepovačem. Platí <strong>12 měsíců</strong> a jen pro objednávky přes <strong>web mkfresh.cz</strong>.</p>
       <div class="ref-actions" style="margin-top:14px">
@@ -746,7 +748,7 @@ table.ledger td.minus{color:#C0392B;font-weight:800}
     <div class="acct-grid">
       <div class="acct-card"><small>Krok 1</small><div class="big" style="font-size:22px">Zaregistrujte se</div><p>Stačí e-mail, heslo, telefon a vaše adresa (místo, kde se bude čistit) – tlačítko „Přihlásit se" nahoře na stránce. Zabere to minutu a účet máte napořád. Jako nový zákazník od nás hned dostanete <b>uvítací kredit 200&nbsp;Kč</b> – použít ho můžete rovnou u první objednávky (platí pro něj stejná pravidla jako pro ostatní kredit – podrobně v kroku 5).</p></div>
       <div class="acct-card"><small>Krok 2</small><div class="big" style="font-size:22px">V účtu máte přehled</div><p>Vidíte svůj kredit, kolik lidí jste už doporučili, a historii všech objednávek – minulé i naplánované, s cenami.</p></div>
-      <div class="acct-card"><small>Krok 3</small><div class="big" style="font-size:22px">Napište recenzi a doporučte nás</div><p>Po čištění nám prosím napište recenzi na Firmy.cz a doporučte nás dál. Nový zákazník při registraci zadá <b>váš kód doporučení</b> (najdete ho ve svém účtu) – systém pak sám ví, kdo koho doporučil; při objednávce může uvést i vaše jméno. Screenshot recenze nám pak můžete nahrát přímo sem do účtu jako potvrzení.</p></div>
+      <div class="acct-card"><small>Krok 3</small><div class="big" style="font-size:22px">Napište recenzi a doporučte nás</div><p>Po čištění nám prosím napište recenzi na Firmy.cz a doporučte nás dál – recenzi stačí napsat jen jednou, pak už jen doporučujete a sbíráte kredity. Nový zákazník při registraci zadá <b>váš kód doporučení</b> (najdete ho ve svém účtu) – systém pak sám ví, kdo koho doporučil; při objednávce může uvést i vaše jméno. Recenzi vyfoťte (screenshot) a nahrajte ji tady ve svém účtu v části Potvrzení recenze – bez toho odměnu připsat nemůžeme.</p></div>
       <div class="acct-card"><small>Krok 4</small><div class="big" style="font-size:22px">Připíšeme kredit oběma</div><p>Jakmile má nový zákazník po prvním čištění, dostanete vy i on <b>200&nbsp;Kč kreditu</b> a <b>parní dezinfekci sedačky zdarma</b>.</p></div>
       <div class="acct-card"><small>Krok 5</small><div class="big" style="font-size:22px">Kredit uplatníte příště</div><p>Při další objednávce si kredit odečtete z ceny služeb čištěných tepovačem, zbytek kreditu vám zůstává na příště. Kredit platí 12 měsíců a jde odečíst jen ze služeb čištěných tepovačem (sedačky, čalounění, kusové koberce a matrace) – na ostatní služby ho použít nejde, strop poloviny ceny se počítá jen z nich a kredit jde uplatnit na čištění tepovačem nad 1 000 Kč. Kredit může snížit cenu samotného čištění tepovačem nejníž na 1 000 Kč.</p></div>
     </div>
@@ -761,13 +763,13 @@ table.ledger td.minus{color:#C0392B;font-weight:800}
     <h2>Dobrý den, <span id="profName">…</span></h2>
     <p class="sub">Tady vidíte svůj kredit z doporučení, kolik lidí jste už doporučili a svoje rezervace.</p>
     <div class="acct-grid">
-      <div class="acct-card"><small>Kredit k použití</small><div class="big" id="profCredit">0 Kč</div><p>Kredit jde použít jen na čištění tepovačem u přímých objednávek za ceny z webu. Při využití kreditu se cena zastaví u 1 000 Kč a zbytek kreditu vám zůstane na příště. Další kredit získáte za doporučení: za každého nového zákazníka a vaši recenzi na Firmy.cz dostanete dalších 200 Kč a parní dezinfekci sedačky zdarma.</p></div>
-      <div class="acct-card"><small>Doporučili jste</small><div class="big" id="profReferrals">0</div><p>zákazníků (po jejich prvním čištění a recenzi na Firmy.cz)</p></div>
+      <div class="acct-card"><small>Kredit k použití</small><div class="big" id="profCredit">0 Kč</div><p>Kredit jde použít jen na čištění tepovačem u přímých objednávek za ceny z webu. Při využití kreditu se cena zastaví u 1 000 Kč a zbytek kreditu vám zůstane na příště. Další kredit získáte za doporučení: napište nám jednou recenzi na Firmy.cz a pak už za každého nového zákazníka dostanete dalších 200 Kč a parní dezinfekci sedačky zdarma.</p></div>
+      <div class="acct-card"><small>Doporučili jste</small><div class="big" id="profReferrals">0</div><p>zákazníků (po jejich prvním čištění)</p></div>
       <div class="acct-card"><small>Kredit platí do</small><div class="big" id="profExpiry" style="font-size:24px">—</div><p>nejbližší datum, kdy část kreditu propadá (platnost 12 měsíců)</p></div>
       <div class="acct-card"><small>Celkem jste u nás ušetřili</small><div class="big" id="profSaved">0 Kč</div><p>uplatněný kredit u hotových objednávek + parní dezinfekce zdarma (400 Kč za každé využití)</p></div>
     </div>
     <h3 style="margin:0 0 10px">Váš kód doporučení</h3>
-    <p style="margin:0 0 10px;color:var(--muted);font-size:14.5px">Když se u nás někdo nový zaregistruje a zadá tenhle váš kód, systém sám zapíše, že přišel od vás – a po jeho prvním čištění a vaší recenzi na Firmy.cz připíšeme odměnu 200 Kč oběma. Kód klidně pošlete známým přes SMS nebo Messenger.</p>
+    <p style="margin:0 0 10px;color:var(--muted);font-size:14.5px">Když se u nás někdo nový zaregistruje a zadá tenhle váš kód, systém sám zapíše, že přišel od vás – a po jeho prvním čištění připíšeme odměnu 200 Kč oběma. Podmínkou je vaše recenze na Firmy.cz, ale ta je jednorázová – stačí ji napsat jednou, u dalších doporučení už ji znovu psát nemusíte. Recenzi vyfoťte (screenshot) a nahrajte ji tady ve svém účtu v části Potvrzení recenze – bez toho odměnu připsat nemůžeme. Kód klidně pošlete známým přes SMS nebo Messenger.</p>
     <div class="refcode-box">
       <code id="profRefCode">…</code>
       <button type="button" class="btn btn-dark" id="copyRefCode">Kopírovat kód</button>
@@ -791,7 +793,7 @@ table.ledger td.minus{color:#C0392B;font-weight:800}
       <p id="profContactMsg" style="margin:10px 0 0;font-size:14px;color:var(--muted)"></p>
     </div>
     <h3 style="margin:0 0 10px">Potvrzení recenze z Firmy.cz</h3>
-    <p style="margin:0 0 10px;color:var(--muted);font-size:14.5px">Napsali jste nám recenzi na Firmy.cz? Nahrajte sem její screenshot jako potvrzení – Milan ji zkontroluje a připíše vám odměnu za doporučení. Stačí fotka obrazovky z telefonu.</p>
+    <p style="margin:0 0 10px;color:var(--muted);font-size:14.5px">Napsali jste nám recenzi na Firmy.cz? Nahrajte sem její screenshot jako potvrzení – zkontrolujeme ji a připíšeme vám odměnu za doporučení. Stačí fotka obrazovky z telefonu a stačí to jen jednou – u dalších doporučení už screenshot znovu posílat nemusíte.</p>
     <div class="proof-box">
       <div class="mfield" style="margin-bottom:8px"><label for="reviewProofInput">Screenshot recenze (obrázek)</label><input type="file" id="reviewProofInput" accept="image/*"></div>
       <div id="proofPreviewWrap" style="display:none">
@@ -821,14 +823,15 @@ table.ledger td.minus{color:#C0392B;font-weight:800}
   <div class="wrap">
     <p class="kicker">Administrace</p>
     <h2>Správa kreditu, objednávek a termínů</h2>
-    <p class="sub">Tuhle část vidí jen Milan. Kredit se připisuje ručně po kontrole recenze na Firmy.cz a proběhlém prvním čištění doporučeného zákazníka.</p>
+    <p class="sub">Tuhle část vidí jen Milan. Kredit se připisuje ručně po proběhlém prvním čištění doporučeného zákazníka; recenze na Firmy.cz stačí jednou – kontroluje se jen u první odměny zákazníka, u dalších doporučení se započítá automaticky.</p>
 
     <div class="admin-block">
       <h3>1) Potvrdit doporučení a připsat kredit oběma</h3>
       <p>Odměna 200 Kč pro doporučujícího i nového zákazníka + parní dezinfekce sedačky zdarma pro oba. Platnost kreditu 12 měsíců.</p>
       <div class="mfield"><label for="refReferrer">Doporučující zákazník (ten, co doporučil)</label><select id="refReferrer"></select></div>
       <div class="mfield"><label for="refReferred">Nový zákazník (ten, co přišel na doporučení)</label><select id="refReferred"></select></div>
-      <label class="check-line"><input type="checkbox" id="refReview"><span>Doporučující napsal recenzi na Firmy.cz (zkontrolováno)</span></label>
+      <label class="check-line"><input type="checkbox" id="refReview"><span>Doporučující napsal recenzi na Firmy.cz (zkontrolováno; recenze stačí jednou)</span></label>
+      <p class="ref-note" id="refReviewNote" style="display:none;margin:2px 0 6px">Doporučující už má ověřenou recenzi z dřívějška – recenze stačí napsat jednou, podmínka je splněná a zaškrtávátko je předvyplněné.</p>
       <label class="check-line"><input type="checkbox" id="refCleaning"><span>První čištění nového zákazníka už proběhlo</span></label>
       <button type="button" class="btn btn-dark" id="refConfirmBtn">Připsat 200 Kč oběma</button>
     </div>
@@ -1051,7 +1054,7 @@ table.ledger td.minus{color:#C0392B;font-weight:800}
           <li>Mimo Brno účtuji dopravu 10 Kč/km.</li>
           <li>Minimální cena výjezdu je 1 000 Kč.</li>
         </ul>
-        <p>Sleva z programu doporučení (kredit 200 Kč) se uplatňuje podle podmínek popsaných u ceníku na tomto webu; kredit nelze vyplatit v hotovosti ani na kartu ani převést na jiného zákazníka, lze ho použít jen na naše služby. Nárok na kredit ověřujeme podle jména a telefonu z objednávky.</p>
+        <p>Sleva z programu doporučení (kredit 200 Kč) se uplatňuje podle podmínek popsaných u ceníku na tomto webu; kredit nelze vyplatit v hotovosti ani na kartu ani převést na jiného zákazníka, lze ho použít jen na naše služby. Podmínkou první odměny z programu doporučení je recenze doporučujícího zákazníka na Firmy.cz – recenze je jednorázová, u dalších doporučení už se znovu nevyžaduje. Nárok na kredit ověřujeme podle jména a telefonu z objednávky.</p>
         <p>Kredit (z programu doporučení i uvítací) funguje jednoduše:</p>
         <ul>
           <li>kredit lze uplatnit jen na služby čištěné tepovačem — čištění sedaček a čalounění, kusových koberců a matrací včetně dětských autosedaček a kočárků;</li>
@@ -1257,7 +1260,7 @@ document.querySelectorAll('.gal-filter').forEach(function(btn){
       <h4 class="ref-sec">Jak odměnu získáte</h4>
       <ul class="ref-list">
         <li><b>Doporučte nás</b> někomu, kdo si přes web mkfresh.cz objedná svoje první čištění a uvede vaše jméno nebo váš kód doporučení.</li>
-        <li><b>Napište nám recenzi</b> na Firmy.cz, jak jste byli spokojení. Musí platit <b>obojí</b> — jedno bez druhého nestačí.</li>
+        <li><b>Napište nám recenzi</b> na Firmy.cz, jak jste byli spokojení. Recenze stačí <b>jen jednou</b> — u dalších doporučení už ji znovu psát nemusíte, pak už jen doporučujete a sbíráte kredity.</li>
         <li>Odměnu připíšeme <b>až po prvním čištění</b> nového zákazníka.</li>
       </ul>
       <h4 class="ref-sec">Co dostanete</h4>
