@@ -7,7 +7,7 @@
 (function () {
   "use strict";
 
-  var DEMO = !window.SUPABASE_URL || SUPABASE_URL.indexOf("DOPLNIT") !== -1 || SUPABASE_ANON_KEY.indexOf("DOPLNIT") !== -1;
+  var DEMO = (typeof SUPABASE_URL === "undefined") || !SUPABASE_URL || SUPABASE_URL.indexOf("DOPLNIT") !== -1 || (typeof SUPABASE_ANON_KEY === "undefined") || !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.indexOf("DOPLNIT") !== -1;
   var sb = null;
   if (!DEMO && window.supabase) {
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
